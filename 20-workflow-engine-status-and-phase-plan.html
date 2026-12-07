@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Workflow Engine Phase Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+/* Companion to 19-loan-workflow-engine-plan.html: same Monacle OS v2 tokens (navy #273266, light only). */
+:root {
+  --paper: #f7f6f3; --surface: #ffffff; --surface-2: #f4f3f0; --surface-3: #eceae7;
+  --ink: #241f1a; --ink-2: #5b5650; --ink-3: #726e68;
+  --edge: #e4e2df; --edge-strong: #d3d0cb;
+  --brand: #273266; --brand-soft: #ecf0fd; --brand-line: #c9d2f2;
+  --ok: #2b8553; --ok-soft: #dcf9e3; --ok-fg: #00572e;
+  --warn: #c4822f; --warn-soft: #fff1cd; --warn-fg: #804b0f;
+  --bad: #c53131; --bad-soft: #ffebeb; --bad-fg: #a01e21;
+  --info-soft: #dff2ff; --info-fg: #185582;
+  --lav-soft: #f0ebff; --lav-fg: #544083;
+  --sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r-sm: 6px; --r-md: 8px; --r-lg: 12px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15.5px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+.page { max-width: 1320px; margin: 0 auto; padding: 28px 16px 80px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+@media (min-width: 1120px) { .page { grid-template-columns: 228px minmax(0, 1fr); gap: 48px; padding-inline: 20px; } }
+a { color: var(--brand); text-underline-offset: 2px; }
+code { font-family: var(--mono); font-size: .84em; background: var(--surface-2); border: 1px solid var(--edge); border-radius: 4px; padding: 0 4px; word-break: break-word; }
+.toc { font-size: 13.5px; }
+.toc-inner { display: flex; flex-direction: column; gap: 2px; }
+@media (min-width: 1120px) { .toc-inner { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; } }
+.toc-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; margin-bottom: 8px; }
+.toc a { display: block; text-decoration: none; color: var(--ink-2); padding: 4px 10px; border-radius: var(--r-sm); }
+.toc a:hover { background: var(--surface-2); color: var(--ink); }
+.toc a .n { font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-right: 6px; }
+@media (max-width: 1119px) {
+  .toc-inner { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .toc-label { width: 100%; }
+  .toc a { border: 1px solid var(--edge); background: var(--surface); padding: 3px 10px; border-radius: 999px; font-size: 12.5px; }
+  .toc a .n { display: none; }
+}
+main { min-width: 0; display: flex; flex-direction: column; gap: 60px; }
+section { min-width: 0; scroll-margin-top: 24px; }
+.prose { max-width: 76ch; }
+.prose p { margin: 0 0 14px; }
+h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 500; font-size: clamp(1.6rem, 2.4vw, 2rem); line-height: 1.15; margin-bottom: 6px; }
+h2 + .sub { color: var(--ink-2); margin: 0 0 22px; max-width: 76ch; }
+h3 { font-size: 1.06rem; font-weight: 600; margin: 24px 0 10px; }
+h4 { font-size: .95rem; font-weight: 600; margin: 0 0 6px; }
+.sec-num { font-family: var(--mono); font-size: 12px; color: var(--brand); margin-bottom: 6px; display: block; }
+.hero { display: flex; flex-direction: column; gap: 18px; padding-bottom: 20px; border-bottom: 1px solid var(--edge); }
+.hero h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.05; letter-spacing: -0.02em; max-width: 20ch; }
+.hero h1 em { color: var(--brand); }
+.hero .lead { font-size: 1.1rem; color: var(--ink-2); max-width: 70ch; margin: 0; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+.strip div { padding: 14px 16px; border-right: 1px solid var(--edge); border-bottom: 1px solid var(--edge); margin: 0 -1px -1px 0; }
+.strip b { display: block; font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.strip span { font-size: 12.5px; color: var(--ink-3); }
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; line-height: 1; padding: 4px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--edge); white-space: nowrap; }
+.b-brand { background: var(--brand-soft); color: var(--brand); border-color: var(--brand-line); }
+.b-ok { background: var(--ok-soft); color: var(--ok-fg); border-color: transparent; }
+.b-warn { background: var(--warn-soft); color: var(--warn-fg); border-color: transparent; }
+.b-bad { background: var(--bad-soft); color: var(--bad-fg); border-color: transparent; }
+.b-info { background: var(--info-soft); color: var(--info-fg); border-color: transparent; }
+.b-lav { background: var(--lav-soft); color: var(--lav-fg); border-color: transparent; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+.callout { border: 1px solid var(--brand-line); background: var(--brand-soft); border-radius: var(--r-lg); padding: 16px 18px; max-width: 84ch; }
+.callout p { margin: 0 0 8px; } .callout p:last-child { margin: 0; }
+.callout.warn { background: var(--warn-soft); border-color: #f1d9a3; }
+.grid-2 { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.panel { background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-lg); padding: 16px 18px; min-width: 0; }
+.panel h4 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.panel ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 14.5px; }
+.panel li { margin-bottom: 5px; }
+.panel p { margin: 6px 0 0; color: var(--ink-2); font-size: 14.5px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--edge); }
+th { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; background: var(--surface-2); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.k { font-weight: 600; white-space: nowrap; }
+.bar { height: 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; min-width: 90px; }
+.bar i { display: block; height: 100%; background: var(--brand); border-radius: 999px; }
+.bar.ok i { background: var(--ok); } .bar.warn i { background: var(--warn); }
+.phase { background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-lg); overflow: hidden; }
+.phase-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--edge); background: var(--surface-2); }
+.phase-head h3 { margin: 0; font-size: 1.12rem; }
+.phase-body { padding: 4px 18px 18px; }
+.phase-body h4 { margin-top: 18px; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
+.phase-body ul, .phase-body ol { margin: 8px 0 0; padding-left: 20px; font-size: 14.5px; }
+.phase-body li { margin-bottom: 6px; }
+.done-when { margin-top: 16px; border-left: 3px solid var(--ok); background: var(--ok-soft); padding: 10px 14px; border-radius: 0 var(--r-md) var(--r-md) 0; font-size: 14.5px; color: var(--ok-fg); }
+.done-when b { color: var(--ok-fg); }
+.checklist { list-style: none; padding-left: 0 !important; }
+.checklist li { padding-left: 24px; position: relative; }
+.checklist li::before { position: absolute; left: 0; top: 0; font-family: var(--mono); font-size: 13px; }
+.checklist li.y::before { content: "✓"; color: var(--ok); }
+.checklist li.p::before { content: "◐"; color: var(--warn); }
+.checklist li.n::before { content: "○"; color: var(--ink-3); }
+.gantt { display: grid; grid-template-columns: 170px repeat(18, minmax(22px, 1fr)); font-size: 12.5px; min-width: 720px; }
+.gantt > div { border-bottom: 1px solid var(--edge); padding: 6px 4px; }
+.gantt .h { color: var(--ink-3); font-family: var(--mono); font-size: 11px; text-align: center; background: var(--surface-2); }
+.gantt .lbl { font-weight: 600; padding-left: 12px; }
+.gantt .seg { border-radius: 4px; margin: 2px 1px; padding: 0; }
+.s-b { background: var(--brand); } .s-ok { background: var(--ok); } .s-w { background: var(--warn); } .s-l { background: #9b89d1; } .s-g { background: var(--edge-strong); }
+footer { color: var(--ink-3); font-size: 13px; border-top: 1px solid var(--edge); padding-top: 18px; }
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="toc" aria-label="Contents">
+  <div class="toc-inner">
+    <div class="toc-label">Contents</div>
+    <a href="#scorecard"><span class="n">01</span>Scorecard</a>
+    <a href="#done"><span class="n">02</span>What is built</a>
+    <a href="#deviations"><span class="n">03</span>Deviations from plan 19</a>
+    <a href="#now"><span class="n">04</span>Do first</a>
+    <a href="#p3c"><span class="n">05</span>Phase 3c · close-out</a>
+    <a href="#p4"><span class="n">06</span>Phase 4 · data &amp; layout</a>
+    <a href="#p5"><span class="n">07</span>Phase 5 · documents</a>
+    <a href="#p6"><span class="n">08</span>Phase 6 · automations</a>
+    <a href="#p7"><span class="n">09</span>Phase 7 · simulator &amp; migration</a>
+    <a href="#timeline"><span class="n">10</span>Timeline</a>
+    <a href="#decisions"><span class="n">11</span>Decisions</a>
+  </div>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="meta-row">
+    <span class="badge b-brand">Monacle OS · Workflow engine</span>
+    <span class="badge">Status audit &amp; phase plan</span>
+    <span class="badge">8 Oct 2026</span>
+    <span class="badge">Companion to doc 19</span>
+  </div>
+  <h1>Three phases done, one nearly done, <em>four to go</em></h1>
+  <p class="lead">This audits <code>monacle-os-backend</code> (branch <code>feat/workflow-backend-phase-1</code>) and <code>monacle-os-frontend</code> (branch <code>feat/workflow-engine-package</code>) against the eight phases in <a href="19-loan-workflow-engine-plan.html">19 · Loan workflow engine plan</a>, including the work that is not committed yet. It then sets out a detailed plan for everything that is left.</p>
+  <div class="strip">
+    <div><b>3 / 8</b><span>phases complete (0, 1, 2)</span></div>
+    <div><b>1</b><span>phase mostly built (3: 3a + 3b committed, 3c in progress)</span></div>
+    <div><b>4</b><span>phases not started (4, 5, 6, 7)</span></div>
+    <div><b>23</b><span>backend migrations (0000–0022; 0021–0022 from 3c, not committed)</span></div>
+    <div><b>87</b><span>engine tests passing (13 files, v0.5.0)</span></div>
+    <div><b>~33</b><span><code>wf_*</code> tables exist; most hold no seed rows yet</span></div>
+  </div>
+</header>
+
+<section id="scorecard">
+  <span class="sec-num">01</span>
+  <h2>Scorecard</h2>
+  <p class="sub">Each phase is judged against its "Done when" line in doc 19. Percentages are rough estimates of the scope delivered, not of the time spent.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Phase</th><th>Size</th><th>Backend</th><th>Frontend</th><th>Progress</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="k">0 · Shared engine &amp; contract</td><td>S–M</td><td>Uses the engine via a <code>file:</code> link</td><td><code>packages/workflow-engine</code> v0.4.0, zero dependencies, compile/decompose, fast-check property tests</td><td><div class="bar ok"><i style="width:90%"></i></div></td><td><span class="badge b-ok">Done</span> <span class="badge">not published</span></td></tr>
+      <tr><td class="k">1 · Version spine &amp; read API</td><td>M</td><td>0009–0011: definitions, versions, ~33 <code>wf_*</code> tables, composite FKs, seal triggers, v1 seed, <code>workflow</code> Cerbos resource</td><td><code>/workflows</code> off the mock list</td><td><div class="bar ok"><i style="width:100%"></i></div></td><td><span class="badge b-ok">Done</span></td></tr>
+      <tr><td class="k">2 · Builder persistence &amp; publish</td><td>M–L</td><td>0012–0013: revision, ops, change log, <code>wf_references</code>, validate, publish, diff, where-used</td><td>Ops save, 409 conflict resolution, publish sheet with deep links, diff, where-used</td><td><div class="bar ok"><i style="width:100%"></i></div></td><td><span class="badge b-ok">Done</span></td></tr>
+      <tr><td class="k">3 · Runtime core</td><td>L</td><td>0014–0020: pinned version, <code>stage_key</code>/<code>status_key</code>, assignments, transitions, step states, gates and overrides, <code>/view</code>, legacy code retired</td><td>Builder controls and team page. The <code>/loans</code> screens are <b>still mocked</b> and <code>asRole</code> is still sent</td><td><div class="bar warn"><i style="width:92%"></i></div></td><td><span class="badge b-warn">3a + 3b committed · 3c in progress</span></td></tr>
+      <tr><td class="k">4 · Dynamic data &amp; layout</td><td>L</td><td><code>loan_field_values</code> and PII encryption only. Seed has 11 fields and no tabs, sections, collections or parameters</td><td><code>src/config/loan-form</code> and fixed <code>RECORD_TABS</code></td><td><div class="bar"><i style="width:10%"></i></div></td><td><span class="badge b-bad">Not started</span></td></tr>
+      <tr><td class="k">5 · Documents &amp; needs list</td><td>M–L</td><td>Manual <code>loan_needs</code> and findings. Requirement tables are empty</td><td>Needs list on mocks, not driven by rules</td><td><div class="bar"><i style="width:10%"></i></div></td><td><span class="badge b-bad">Not started</span></td></tr>
+      <tr><td class="k">6 · Automations, comms, timers</td><td>L</td><td>Integrations are still a hard-coded switch (<code>#enqueueIntegrations</code>). No runner, prompts or timers</td><td><code>mailto:</code> only</td><td><div class="bar"><i style="width:5%"></i></div></td><td><span class="badge b-bad">Not started</span></td></tr>
+      <tr><td class="k">7 · Simulator, migration, hardening</td><td>M</td><td>Empty <code>wf_assertions</code> table only</td><td>Client-side preview sandbox</td><td><div class="bar"><i style="width:10%"></i></div></td><td><span class="badge b-bad">Not started</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="done">
+  <span class="sec-num">02</span>
+  <h2>What is built, phase by phase</h2>
+  <p class="sub">✓ built &nbsp;·&nbsp; ◐ partly built &nbsp;·&nbsp; ○ missing. Evidence comes from the code, the migrations and the backend's <code>docs/ARCHITECTURE.md</code>.</p>
+  <div class="grid-2">
+    <div class="panel">
+      <h4>Phase 0 · Engine <span class="badge b-ok">Done</span></h4>
+      <ul class="checklist">
+        <li class="y"><code>@magenticin/workflow-engine</code> v0.4.0: pure TypeScript with no runtime dependencies (<code>ENGINE_VERSION</code> in <code>src/index.ts</code>)</li>
+        <li class="y">Types for conditions, formulas, outcomes, transitions, overlays, collections, tabs and blocks, requirements, milestones, parameters, grants, assertions, draft ops, diff and references</li>
+        <li class="y"><code>compile()</code> / <code>decompose()</code> round-trip; structural <code>sameTrigger()</code> replaces <code>JSON.stringify</code> comparison</li>
+        <li class="y">Property tests (fast-check) for conditions, formulas, draft ops and compile; 81 tests pass</li>
+        <li class="p">The "v1 parity test" is covered by the compile round-trip, with no test of that name</li>
+        <li class="n">Not published to GitHub Packages: <code>"private": true</code>, workspace link in the frontend, <code>file:</code> link in the backend</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Phase 1 · Version spine <span class="badge b-ok">Done</span></h4>
+      <ul class="checklist">
+        <li class="y"><code>workflow_definitions</code>, <code>workflow_versions</code>, validations and findings, plus ~33 <code>wf_*</code> section tables (0009)</li>
+        <li class="y">Composite FKs <code>(parent_id, version_id)</code>; seal triggers raise LC020 → 409 <code>WORKFLOW_VERSION_SEALED</code> (0010)</li>
+        <li class="y">Built-in seeds generated by <code>scripts/workflow/builtin-seed-sql.ts</code>: v1 (0011), v2 (0016), v3 (0019, not committed)</li>
+        <li class="y">Cerbos resource <code>workflow</code> with <code>workflow.manage</code> and <code>workflow.publish</code> (MFA); GET endpoints</li>
+        <li class="y">Frontend <code>/workflows</code> reads Postgres</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Phase 2 · Builder persistence <span class="badge b-ok">Done</span></h4>
+      <ul class="checklist">
+        <li class="y"><code>POST /workflows/:id/draft/ops</code> against <code>revision</code>; a stale revision gets 409 <code>STALE_DRAFT</code></li>
+        <li class="y"><code>workflow_change_log</code> (append-only) and <code>wf_references</code> sealed with the version (0012–0013)</li>
+        <li class="y">Validation, publish with 422 issues keyed by location, diff, where-used, <code>GET /:id/changes</code></li>
+        <li class="y">Frontend: conflict state with <code>resolveConflict('mine'|'theirs')</code>, publish sheet with server issues and deep links, change summary</li>
+        <li class="p">A draft starts implicitly on the first save (there is no <code>POST /draft</code>) and is copied from <code>live.compiled</code></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Phase 3 · Runtime core <span class="badge b-warn">~80%</span></h4>
+      <ul class="checklist">
+        <li class="y">Loans pin <code>workflow_version_id</code>; 0017 moved existing loans onto the workflow</li>
+        <li class="y"><code>loan_transitions</code>, <code>loan_step_states</code>/events, outcomes, gates, <code>loan_gate_overrides</code>; DB guarantees LC021/LC006/LC004/LC005 (0015)</li>
+        <li class="y"><code>GET /loans/:id/view</code> with role projection and PII masking; reopen, <code>field_changed</code>, integrations as automation actions</li>
+        <li class="y">Legacy stage machine, endpoints and queues deleted (3b); administrators kept off loan teams (0020)</li>
+        <li class="y">Overlays as data: On-Hold, Withdrawn, Declined in built-in v4 (0021), guarded by 0022 (3c)</li>
+        <li class="p"><code>loan_assignments</code> exists, but the four role columns remain and <code>loan_officer_id</code> still drives list joins</li>
+        <li class="n">Contract migration: <code>loans.stage</code>, <code>loan_stage_transitions</code>, <code>loan_stage_history</code> and <code>loan_decisions</code> are still present</li>
+        <li class="y"><code>buyRate</code> field hidden from Loan Officers at every stage, proven by an API test (3c)</li>
+        <li class="n">Frontend <code>/loans</code> is still mocked; <code>asRole</code> and the RoleSwitcher are still there; no "Preview as"</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="deviations">
+  <span class="sec-num">03</span>
+  <h2>Where the code differs from plan 19</h2>
+  <p class="sub">None of these blocks the next phases. Each needs either a one-line note in doc 19 or a small fix.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Plan 19 says</th><th>Code does</th><th>Recommendation</th></tr></thead>
+    <tbody>
+      <tr><td>Cerbos action <code>workflow_act</code> on the <code>loan</code> resource</td><td>A separate resource <code>loan_workflow</code> with 12 named actions (<code>complete_step</code>, <code>advance</code>, <code>override_gate</code>, …)</td><td><span class="badge b-ok">Keep</span> Named actions are clearer and easier to test. Update doc 19.</td></tr>
+      <tr><td>Draft copied row by row from the live <code>wf_*</code> rows</td><td>Draft decomposed from <code>live.compiled</code></td><td><span class="badge b-ok">Keep</span> The two are equivalent while compile/decompose round-trips, and the compile test already guards that.</td></tr>
+      <tr><td>Explicit <code>POST /workflows/:id/draft</code></td><td>Draft created on the first save or op</td><td><span class="badge b-ok">Keep</span></td></tr>
+      <tr><td>Engine published to GitHub Packages, backend refuses an incompatible major version</td><td><code>file:</code>/workspace links</td><td><span class="badge b-warn">Fix in Phase 7</span> Needed before CI builds the backend without the frontend checkout.</td></tr>
+      <tr><td>Column sets (pipeline columns) as a table</td><td>No table</td><td><span class="badge b-warn">Phase 4</span> Add <code>wf_column_sets</code>, or treat it as a tab-block kind.</td></tr>
+      <tr><td><code>wf_effective_access</code> materialised at publish (~9k rows)</td><td>Access projected from the compiled document at read time</td><td><span class="badge b-warn">Decide in Phase 4</span> Measure first. Materialise only if the p95 target in Phase 7 is missed.</td></tr>
+      <tr><td>Overlays (On-Hold, Withdrawn) as data</td><td>Was <code>overlayKey === 'on_hold'</code> hard-coded</td><td><span class="badge b-ok">Fixed in 3c</span> Built-in v4 + migration 0022</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="now">
+  <span class="sec-num">04</span>
+  <h2>Do first: land Phase 3b</h2>
+  <div class="callout warn">
+    <p><b>About 60 files of 3b work are not committed</b>: backend migrations 0018–0020, the loans and loan-workflow rewrite, and the removed queues module; frontend engine 0.4.0, stage controls and <code>integrations.ts</code>. Both branches are feature branches.</p>
+    <p>Before starting anything else:</p>
+    <ol style="margin:6px 0 0;padding-left:20px">
+      <li>Backend: <code>bun run typecheck</code> (passes today), <code>bun run lint</code>, <code>bun test</code> (unit, api, integration, authorization), <code>bun run db:check</code>, and the Cerbos policy tests.</li>
+      <li>Frontend: <code>vitest</code> for the engine package (81/81 passing) and the app suite (admin and pipeline tests).</li>
+      <li>Commit both as "phase 3b", open PRs into <code>develop</code>, and deploy to <code>dev.monocle.gomagentic.com</code>.</li>
+      <li>Start the clock on the contract migration, which ships <b>one release after</b> 3b.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================== PHASE 3c ===================== -->
+<section id="p3c">
+  <span class="sec-num">05</span>
+  <h2>Phase 3c · Runtime close-out</h2>
+  <p class="sub">This finishes Phase 3's "Done when" in doc 19. The frontend <code>/loans</code> switch is the one item that waits for Phase 4.</p>
+  <div class="phase">
+    <div class="phase-head"><h3>3c · Close out the runtime</h3><span class="badge">Size M · ~2 weeks</span><span class="badge b-warn">In progress · 8 Oct 2026</span></div>
+    <div class="phase-body">
+      <h4>Backend</h4>
+      <ul>
+        <li><span class="badge b-ok">Done</span> <b>Overlays as data.</b> Seed <code>wf_overlays</code> (on_hold, withdrawn, declined) in a new built-in version; <code>POST/DELETE /loans/:id/overlays/:key</code> reads the overlay from the compiled document; terminal overlays (withdrawn, declined) close step states and require a reason.</li>
+        <li><span class="badge b-ok">Done</span> <b><code>buy_rate</code> and the masking proof.</b> Add the field with an access rule that hides it from <code>loan_officer</code> at every stage; an API test asserts it is absent (not just null) from <code>/view</code> for a Loan Officer and present for Capital Markets.</li>
+        <li><span class="badge b-ok">Resolved</span> <b>Assignments as the source of truth.</b> Deal-team access already runs on <code>loan_assignments</code>, and nothing writes <code>processor_id</code>, <code>underwriter_id</code> or <code>closer_id</code> any more. <code>loan_officer_id</code> stays as a column kept in step with the originating role's assignment (<code>syncLoanOfficer</code>), because Cerbos derived roles, the document policy and three workers read it. The three unused columns go in the contract migration.</li>
+        <li><span class="badge b-warn">Waits for 3b deploy</span> <b>Contract migration</b> (next release, <code>migration:allow-destructive</code> waiver): drop <code>loans.stage</code>, the <code>loan_stage</code> enum, its index and CHECKs, <code>loan_stage_transitions</code>, <code>loan_stage_history</code>, <code>loan_decisions</code> and the three unused role columns. If no production loans exist, do it in the same release.</li>
+        <li><span class="badge b-ok">Done</span> <code>GET /loans/:id/timeline</code>: merge transitions, step events and overrides (field history joins it in Phase 4).</li>
+      </ul>
+      <h4>Frontend</h4>
+      <ul>
+        <li><span class="badge b-ok">Done</span> Add loan-workflow services (view, complete step, reopen, set status, advance with overrides, overlays, values) behind the existing mock switch, so the screens can flip in Phase 4 without rewrites.</li>
+        <li><span class="badge b-warn">Helper done, UI in Phase 4</span> Show 409 <code>GATE_NOT_MET</code> / <code>STATUS_REQUIREMENTS_NOT_MET</code> reasons in the stage-move dialog, with an override flow (reason required).</li>
+      </ul>
+      <div class="done-when"><b>Done when</b> a loan moves from Pre-Approval to Closing on the built-in version through the API alone; an unmet gate returns 409 with reasons; a Loan Officer's <code>/view</code> never contains <code>buy_rate</code>; the legacy tables are gone; and Withdrawn is an overlay defined in data.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PHASE 4 ===================== -->
+<section id="p4">
+  <span class="sec-num">06</span>
+  <h2>Phase 4 · Dynamic data and layout</h2>
+  <p class="sub">This is the largest remaining phase and it unblocks the frontend <code>/loans</code> switch. The tables mostly exist; what is missing is the data (143 workbook fields), collections, computed values and a record screen driven by the view model.</p>
+  <div class="callout"><b>Status, 9 Oct 2026: built (4a–4e).</b> Design and slice detail in <a href="22-phase-4-design.md">doc 22</a>. Collections, history, dimensions, <code>rowVersion</code> (4a); field types, access by place, layout, stamps (4b); built-in v6 = Spreo's Data sheet, 136 fields on six tabs, plus a vendor directory for contact fields (4c); the record, pipeline and intake on the real API, <code>/loans</code> no longer mocked (4d); hardening (4e): <code>bun run bench:view</code> on a 200-field loan gives p95 ≈ 17 ms for one view on the local stack, with one batched Cerbos request for the view's hints and a 3 s <code>lock_timeout</code> on writes. Not done as written above: typed dimension columns (one <code>jsonb</code> column with a GIN index instead), a workbook importer (v6 is written as data), <code>wf_column_sets</code>, and the builder editors for tabs, collections and formulas.</div>
+  <div class="phase">
+    <div class="phase-head"><h3>4 · Fields, collections, formulas, tabs</h3><span class="badge">Size L · 4–6 weeks</span><span class="badge b-info">after 3c</span><span class="badge b-lav">parallel with 5</span></div>
+    <div class="phase-body">
+      <h4>4.1 Engine (packages/workflow-engine → 0.5.0)</h4>
+      <ul>
+        <li>Complete the field-type registry (money, percent, date, select, multi-select, address, phone, ssn, estimate–final pair) with the operators each type accepts. The validator rejects mismatches such as <code>gt</code> on a select.</li>
+        <li>Formulas: dependency graph and topological recompute; cycle detection in the validator; functions <code>final</code>, <code>pmt</code>, <code>sum(collection.field)</code>, <code>count</code>, <code>param(key)</code>, <code>add_days</code>, <code>days_between</code>.</li>
+        <li>Parameters with conditional variants (first match wins); facts <code>collection.count</code> and <code>loan.days_in_status</code>.</li>
+        <li><code>resolveView(def, loan, values, items, roles)</code>: one pure function that evaluates <code>show_if</code> for tabs, blocks, sections, items, steps and collections, then access, then projection. The backend and the frontend preview share it.</li>
+      </ul>
+      <h4>4.2 Database (migrations 0021+)</h4>
+      <ul>
+        <li><code>loan_collection_items</code> (loan_id, collection_key, ordinal, is_primary, row_version) and <code>item_id</code> on <code>loan_field_values</code>.</li>
+        <li><code>loan_field_history</code>: append-only (LC010 trigger and REVOKE), one row per changed value with actor, <code>cerbosCallId</code> and source (human, formula or automation). For PII it stores the last 4 characters only.</li>
+        <li>Typed shadow columns on <code>loans</code> for the dimension fields (<code>loan_type</code>, <code>transaction_type</code>, <code>property_state</code>, <code>capital_source</code>, <code>has_broker</code>), indexed, written in the same transaction as the value. The pipeline list reads these and never builds view models.</li>
+        <li><code>wf_column_sets</code> (or a tab-block kind) for pipeline columns.</li>
+        <li><b>Built-in v4 seed</b>, from a workbook importer (<code>scripts/workflow/import-workbook.ts</code>, reading <code>monocle-os-docs/client-inputs</code>): 143 fields, option sets, 22 sections, 5 tabs, 9 form roles, collections (guarantors, appraisers, title, escrow, insurance, legal), parameters (<code>ltv_max</code>, <code>ltc_max</code>, <code>dscr_min</code>), computed <code>ltv</code> and <code>ltc</code>, and estimate–final pairs. Every guessed field is marked <code>is_assumption</code>.</li>
+      </ul>
+      <h4>4.3 API</h4>
+      <ul>
+        <li><code>GET /loans/:id/view?tab=</code> returns tabs, blocks, sections, items, collections, header fields, plan, gate, and <code>allowedActions</code> from Cerbos <code>permitted()</code>.</li>
+        <li><code>PATCH /loans/:id/values {values, rowVersion}</code>: per-field access (<code>edit</code>, not locked or upcoming), validation, recompute, history and <code>field_changed</code>. A stale <code>rowVersion</code> gets 409.</li>
+        <li><code>POST/PATCH/DELETE /loans/:id/collections/:key/items[/:itemId]</code>: add, edit, remove, reorder, set primary.</li>
+        <li>Intake <code>POST /loans</code> takes initial values (sponsor, property, terms), which removes the gap that keeps <code>/loans</code> mocked.</li>
+      </ul>
+      <h4>4.4 Frontend</h4>
+      <ul>
+        <li>Builder: editors for tabs and layout (drag blocks), sections, collections, option sets, parameters (variant table with condition builder), and formulas (text ↔ tree with live errors). Extend where-used to tabs and collections.</li>
+        <li>Loan record: render tabs, blocks and sections from <code>/view</code> through a <code>FieldRenderer</code> per type and a collection grid. Delete <code>src/config/loan-form</code> and <code>RECORD_TABS</code> (11 import sites), and move <code>loan-metrics.ts</code> to formulas.</li>
+        <li>Remove <code>/loans</code> from <code>VITE_MOCKED_PATHS</code>. Delete the <code>asRole</code> payloads and the RoleSwitcher; the server decides roles.</li>
+        <li>Pipeline list and filters on <code>stage_key</code>, <code>status_key</code> and the dimension columns.</li>
+      </ul>
+      <h4>Tests</h4>
+      <ul>
+        <li>Engine: property tests for recompute order and cycles; a golden test for <code>resolveView</code> on two profiles (the Loan A and Loan B example from doc 19 §05).</li>
+        <li>API: add field → place on tab → publish → new loan shows and saves it; LTC recomputes when the budget changes; history row written; PII never leaves as plaintext.</li>
+        <li>Load: <code>/view</code> for a 200-field loan, measured now to set a baseline for the Phase 7 target.</li>
+      </ul>
+      <div class="done-when"><b>Done when</b> an admin adds a field, places it on a tab and publishes, and it shows and saves on new loans with no deploy; LTC recomputes when the budget changes; <code>src/config/loan-form</code> is deleted; and <code>/loans</code> runs against the real backend.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PHASE 5 ===================== -->
+<section id="p5">
+  <span class="sec-num">07</span>
+  <h2>Phase 5 · Documents and the needs list</h2>
+  <p class="sub">This turns today's free-text <code>loan_needs</code> into requirements generated by rules, each with a reason, filled by uploads and reviewed by roles.</p>
+  <div class="phase">
+    <div class="phase-head"><h3>5 · Requirements, rules, uploads, review</h3><span class="badge">Size M–L · 3–5 weeks</span><span class="badge b-info">after 3c</span><span class="badge b-lav">parallel with 4 (needs collections from 4.2 for per-guarantor items)</span></div>
+    <div class="phase-body">
+      <h4>5.1 Engine</h4>
+      <ul>
+        <li><code>generateRequirements(def, loan, values, items)</code> returns items with <code>{typeKey, itemId?, ruleKey, reason}</code>; per-collection fan-out (one ID per guarantor).</li>
+        <li><code>diffRequirements(current, generated)</code> returns added, removed and kept. Manual items and items removed with a reason survive regeneration.</li>
+        <li>Facts <code>needs.open(category?)</code>, <code>needs.settled(category?)</code> and <code>needs.state(key)</code> wired into gates and "done when".</li>
+      </ul>
+      <h4>5.2 Database</h4>
+      <ul>
+        <li><code>loan_requirements</code>, which replaces <code>loan_needs</code> through a backfill migration: requirement_type_key, rule_key (null if manual), item_id, state (requested, received, in_review, accepted, rejected, waived, removed), reason, due_at, borrower_facing.</li>
+        <li><code>loan_requirement_events</code> (append-only) and <code>loan_requirement_documents</code> (requirement ↔ <code>documents</code>).</li>
+        <li>Review roles on the requirement type; <code>loan_findings</code> can point at a requirement.</li>
+        <li>Built-in seed: the 30-item <code>NEEDS_TEMPLATE</code> as requirement types plus rules (PSA only for purchases, ID and credit authorisation per guarantor, construction budget only for construction).</li>
+      </ul>
+      <h4>5.3 API</h4>
+      <ul>
+        <li><code>GET/POST/PATCH /loans/:id/requirements[/:rid]</code>: add manually, change state with a reason, waive.</li>
+        <li><code>POST /loans/:id/requirements/regenerate?dryRun=</code> returns the diff, then applies it. It runs automatically when a collection item is added or a dimension field changes.</li>
+        <li><code>POST /documents/presign</code> accepts <code>requirementId</code> and <code>itemId</code>; the S3 upload event marks the requirement received.</li>
+        <li>Review: accept or reject by a review role (Cerbos action <code>review_requirement</code>); a rejection can raise a finding.</li>
+      </ul>
+      <h4>5.4 Frontend</h4>
+      <ul>
+        <li>Builder "Documents" area: requirement types (scope, borrower-facing, validity, review roles, e-signature) and rules built with the condition builder, with where-used.</li>
+        <li>Needs list driven by requirements: a "why" chip showing the rule, a regenerate-diff dialog, upload into an item, and a reviewer queue. Replace the mocked needs list and <code>needs-list.ts</code> helpers.</li>
+      </ul>
+      <div class="done-when"><b>Done when</b> every generated item names its rule; a guarantor added later gets their own ID and authorisation items automatically; regeneration shows a diff and never resurrects an item removed with a reason; and a gate on <code>needs.settled</code> blocks until the items are accepted.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PHASE 6 ===================== -->
+<section id="p6">
+  <span class="sec-num">08</span>
+  <h2>Phase 6 · Automations, communications, timers</h2>
+  <p class="sub">This replaces the hard-coded side-effect switch with a server-side runner that is idempotent and logged, adds persisted email prompts sent through SES, and adds time-based triggers.</p>
+  <div class="phase">
+    <div class="phase-head"><h3>6 · Runner, prompts, templates, timers, milestones</h3><span class="badge">Size L · 4–6 weeks</span><span class="badge b-info">after 4 and 5</span></div>
+    <div class="phase-body">
+      <h4>6.1 Automation runner</h4>
+      <ul>
+        <li>The runner runs inside the loan transaction. Internal actions (set status, stamp field, add requirement, move stage, start milestone, create prompt, raise finding) are applied in order. Cascades stop at depth 10, with <code>loop_stopped</code> logged.</li>
+        <li>External actions (send email, generate document, DocuSign envelope, KYC screen, servicing export, notify) become outbox jobs with dedupe key <code>{loanId}:{eventId}:{automationKey}:{n}</code>.</li>
+        <li><code>loan_automation_runs</code> with <code>UNIQUE (event_id, automation_key)</code>, so replaying an event does nothing; a <code>loan_events</code> id for every trigger.</li>
+        <li>Delete <code>#enqueueIntegrations</code> and the hard-coded <code>notification.loan_stage_changed</code>; the built-in v5 seed expresses both as automations.</li>
+      </ul>
+      <h4>6.2 Communications</h4>
+      <ul>
+        <li><code>wf_templates</code> gains a send mode (prompt or automatic), recipients by role or contact, sender rules and conditional blocks (<code>{{#if is_construction}}</code>). The validator rejects unknown tokens.</li>
+        <li><code>loan_prompts</code> and <code>loan_messages</code>; <code>GET/POST /loans/:id/prompts[/:pid/send|dismiss]</code>. Sending renders the template and goes through the existing SES email job; <code>mailto:</code> stays as a fallback.</li>
+        <li>Document generation (LOI, term sheet): DOCX templates rendered to PDF by a worker and stored as <code>documents</code>; Lightning Docs stays an integration.</li>
+        <li>In-app notifications as an action type.</li>
+      </ul>
+      <h4>6.3 Timers, SLAs, milestones</h4>
+      <ul>
+        <li><code>loan_timers</code> (due_at, kind, ref, fired_at), and a <code>workflow.timers_due</code> job on the existing EventBridge timers queue that fires <code>timer_elapsed</code>.</li>
+        <li>SLA per stage and status (warn and breach), due rules on steps, and milestones from anchor plus offset (target appraisal = LOI signed + 12 days) with warning days. <code>DEFAULT_TIMELINE_RULES</code> become data.</li>
+      </ul>
+      <h4>6.4 Frontend</h4>
+      <ul>
+        <li>Automation editor: the full action registry, ordered actions, and a send-mode switch on templates.</li>
+        <li>Email prompt card with <b>Send</b> (the <code>mailto:</code> path stays as a secondary action) and a sent-message log.</li>
+        <li>Milestones panel and SLA badges on the record and the pipeline; automation run log per loan (for admins).</li>
+      </ul>
+      <div class="done-when"><b>Done when</b> "LOI signed" stamps the status, adds requirements, starts the milestone and prompts the email from configuration alone; replaying the event changes nothing; and no integration or notification is triggered from code branches any more.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PHASE 7 ===================== -->
+<section id="p7">
+  <span class="sec-num">09</span>
+  <h2>Phase 7 · Simulator, migration, hardening</h2>
+  <p class="sub">This makes publishing safe for non-engineers and moves in-flight loans between versions deliberately.</p>
+  <div class="phase">
+    <div class="phase-head"><h3>7 · Simulate, assert, migrate, measure</h3><span class="badge">Size M · 2–3 weeks</span><span class="badge b-info">last</span></div>
+    <div class="phase-body">
+      <h4>7.1 Simulator and assertions</h4>
+      <ul>
+        <li><code>POST /workflows/:id/draft/simulate</code>: profile, role, stage and event list in; plan, gate, fields, needs list and automations fired out. It writes nothing. The frontend sandbox calls it, and "Preview as role" replaces the old role switcher.</li>
+        <li><code>wf_assertions</code> authoring (business-language tests such as "a Loan Officer never sees buy_rate") and assertions as publish gates. Publish moves through a <code>validating</code> state, and warnings can be waived with a reason.</li>
+      </ul>
+      <h4>7.2 In-flight migration</h4>
+      <ul>
+        <li><code>POST /workflows/:id/migrations</code> (<code>workflow.publish</code> + MFA): stage, status and step key mapping from vN to vN+1. A dry run lists every refused loan with its reason; the run writes a <code>migrate</code> transition per loan. A version is retired when no loans remain on it.</li>
+        <li>The validator refuses a removed stage or status that still has live loans unless a mapping exists.</li>
+        <li>Frontend: a migration wizard (mapping → dry-run report → run).</li>
+      </ul>
+      <h4>7.3 Hardening</h4>
+      <ul>
+        <li>Reporting views: a dimension pivot generated at publish, and stage and status durations from <code>loan_transitions</code>.</li>
+        <li>Load test: <code>/view</code> p95 under 50 ms for a 200-field loan. Materialise <code>wf_effective_access</code> only if needed.</li>
+        <li>Observability: metrics and alarms for automation and outbox failures, a DLQ dashboard, and a <code>loop_stopped</code> alert.</li>
+        <li>Publish the engine to GitHub Packages; the backend refuses a compiled document with an incompatible <code>engine_version</code> major.</li>
+      </ul>
+      <div class="done-when"><b>Done when</b> a migration moves loans from v3 to v4 and lists every loan it refused with the reason; <code>/view</code> stays under 50 ms at p95 for a 200-field loan; and a failing assertion blocks publish.</div>
+    </div>
+  </div>
+</section>
+
+<section id="timeline">
+  <span class="sec-num">10</span>
+  <h2>Timeline</h2>
+  <p class="sub">Two engineers, starting the week of 12 Oct 2026. Track A takes the runtime and layout work; track B takes documents and then automations. With one engineer, run Phase 5 after Phase 4 and add about 4 weeks.</p>
+  <div class="table-wrap" style="padding:8px 0">
+    <div class="gantt" role="img" aria-label="Gantt chart over 18 weeks">
+      <div class="h" style="text-align:left;padding-left:12px">Week</div>
+      <div class="h">1</div><div class="h">2</div><div class="h">3</div><div class="h">4</div><div class="h">5</div><div class="h">6</div><div class="h">7</div><div class="h">8</div><div class="h">9</div><div class="h">10</div><div class="h">11</div><div class="h">12</div><div class="h">13</div><div class="h">14</div><div class="h">15</div><div class="h">16</div><div class="h">17</div><div class="h">18</div>
+
+      <div class="lbl">Land 3b</div><div class="seg s-ok" style="grid-column:span 1"></div><div style="grid-column:span 17"></div>
+      <div class="lbl">3c close-out</div><div class="seg s-w" style="grid-column:span 2"></div><div style="grid-column:span 16"></div>
+      <div class="lbl">Contract migration</div><div style="grid-column:span 3"></div><div class="seg s-g" style="grid-column:span 1"></div><div style="grid-column:span 14"></div>
+      <div class="lbl">4 · Data &amp; layout (A)</div><div style="grid-column:span 2"></div><div class="seg s-b" style="grid-column:span 6"></div><div style="grid-column:span 10"></div>
+      <div class="lbl">5 · Documents (B)</div><div style="grid-column:span 3"></div><div class="seg s-l" style="grid-column:span 5"></div><div style="grid-column:span 10"></div>
+      <div class="lbl">6 · Automations (A+B)</div><div style="grid-column:span 8"></div><div class="seg s-b" style="grid-column:span 6"></div><div style="grid-column:span 4"></div>
+      <div class="lbl">7 · Simulator &amp; migration</div><div style="grid-column:span 14"></div><div class="seg s-w" style="grid-column:span 3"></div><div style="grid-column:span 1"></div>
+      <div class="lbl">Buffer / UAT</div><div style="grid-column:span 17"></div><div class="seg s-g" style="grid-column:span 1"></div>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-top:16px">
+    <div class="panel"><h4>Milestones</h4><ul>
+      <li><b>Week 2:</b> 3b merged; Phase 3 "Done when" met through the API</li>
+      <li><b>Week 8:</b> <code>/loans</code> on the real backend; no mocks except dashboard and notifications</li>
+      <li><b>Week 14:</b> process changes need no deploy (emails, timers, requirements)</li>
+      <li><b>Week 17:</b> safe publishing and migration; engine published</li>
+    </ul></div>
+    <div class="panel"><h4>Risks</h4><ul>
+      <li>Workbook ambiguity: the 143 fields and timeline rules need Spreo confirmation. Mark guesses as <code>is_assumption</code> and don't block on them.</li>
+      <li>The <code>/view</code> cost grows with fields. Benchmark in Phase 4, not Phase 7.</li>
+      <li>The seeded admin needs TOTP, so browser checks of admin pages must use mock-mode tests or a test TOTP secret in dev.</li>
+      <li>The engine link: CI needs the frontend checkout until the package is published.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="decisions">
+  <span class="sec-num">11</span>
+  <h2>Decisions to settle before Phase 4</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>Decision</th><th>Recommendation</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Contract migration in the same release as 3c, or one release later?</td><td>Same release if dev has no real loans; otherwise one release later.</td></tr>
+      <tr><td>2</td><td>Materialise <code>wf_effective_access</code>?</td><td>Not yet. Benchmark <code>/view</code> in Phase 4 and materialise only if p95 exceeds 50 ms. <b>Measured (4e):</b> projecting access for 200 fields costs under 0.1 ms; the view's p95 is about 17 ms locally. Don't materialise.</td></tr>
+      <tr><td>3</td><td>Replace <code>loan_needs</code> or extend it?</td><td>Replace it with <code>loan_requirements</code> plus a backfill (expand, then contract), since state, rule and item links change its meaning.</td></tr>
+      <tr><td>4</td><td>Who confirms the workbook import?</td><td>Spreo reviews the v4 diff in the builder before publish; assumptions are flagged.</td></tr>
+      <tr><td>5</td><td>DOCX → PDF renderer for LOI and term sheet</td><td>Choose in Phase 6 (worker-side; candidates: docx-templates + LibreOffice in a container, or Gotenberg).</td></tr>
+      <tr><td>6</td><td>Engine publishing</td><td>GitHub Packages in Phase 7, or earlier if backend CI needs it.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<footer>
+  Sources: monacle-os-backend <code>feat/workflow-backend-phase-1</code> (commits c6e37b3, dc927ae, 086a012 plus uncommitted 3b; migrations 0000–0020; <code>docs/ARCHITECTURE.md</code> §5–6), monacle-os-frontend <code>feat/workflow-engine-package</code> (commits 6fa3a6b, 34b0165, 2d4c75b, 25b314c plus uncommitted 3b; engine v0.4.0), and <a href="19-loan-workflow-engine-plan.html">doc 19</a>. Backend typecheck passes and the engine tests pass (81/81); the backend and app test suites were not run for this audit.
+</footer>
+</main>
+</div>
+</body>
+</html>

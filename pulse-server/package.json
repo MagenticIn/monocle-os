@@ -1,0 +1,9 @@
+{
+  "name": "monocle-pulse-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Serves reporting.pulse to 16-pulse.html. Demo data only.",
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": { "@electric-sql/pglite": "^0.5.8" }
+}

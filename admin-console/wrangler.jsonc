@@ -1,0 +1,16 @@
+{
+  // A static-assets Worker: no server code at all, which is the point of the
+  // console — the kernel, the seed and every constraint run in the browser.
+  //
+  // `single-page-application` is belt and braces. The console routes on the
+  // hash (`#/access`), so every path already resolves to index.html; this makes
+  // a bare path do the same rather than 404.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "monocle-admin-console",
+  "compatibility_date": "2025-09-25",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monocle OS — Pulse</title>
+<style>
+  :root{
+    --brand:#31396D; --brand-soft:#E9EBF4; --brand-ink:#31396D;
+    --accent:#C84A0D; --accent-soft:#FDEBE0; --accent-ink:#B9430A;
+    --ground:#FFFFFF; --sunken:#F7F8FA; --raised:#F1F2F5;
+    --ink:#1D1F26; --t2:#545A67; --t3:#777D8B;
+    --line:#E3E4EA; --line-2:#D3D6DE;
+    --ok:#147536; --ok-soft:#E4F3E9; --warn:#A54707; --warn-soft:#FBF0DC;
+    --stop:#A3132B; --stop-soft:#FBE7EA;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+    --brand:#8B93C9; --brand-soft:#232941; --brand-ink:#9AA2D6; --accent:#F4854F; --accent-soft:#3A2317; --accent-ink:#F4854F;
+    --ground:#12141B; --sunken:#181B24; --raised:#222634; --ink:#F0EFEC; --t2:#A0A7B4; --t3:#848C9C;
+    --line:#2A2F3E; --line-2:#3A4053; --ok:#43B972; --ok-soft:#16301F; --warn:#D9A741; --warn-soft:#322914;
+    --stop:#E8687F; --stop-soft:#341219; } }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1580px;margin:0 auto;padding:22px 20px 60px;display:flex;flex-direction:column;gap:14px}
+  header{display:flex;flex-direction:column;gap:7px;border-bottom:2px solid var(--ink);padding-bottom:13px}
+  .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink)}
+  h1{margin:0;font-size:29px;line-height:1.05;letter-spacing:-.02em;font-weight:600}
+  .lede{margin:0;max-width:78ch;color:var(--t2);font-size:14px}
+  .chip{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border-radius:4px;white-space:nowrap;font-weight:500;display:inline-block}
+  .chip.ok{background:var(--ok-soft);color:var(--ok)}
+  .chip.warn{background:var(--warn-soft);color:var(--warn)}
+  .chip.info{background:var(--brand-soft);color:var(--brand-ink)}
+  .chip.mute{background:var(--raised);color:var(--t3)}
+  .chip.stop{background:var(--stop-soft);color:var(--stop)}
+  /* toolbar */
+  .bar{display:flex;flex-wrap:wrap;gap:9px;align-items:flex-end;background:var(--sunken);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+  .ctl{display:flex;flex-direction:column;gap:3px}
+  .ctl label{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+  .ctl select,.ctl input{font:inherit;font-size:13.5px;padding:6px 9px;border:1px solid var(--line-2);border-radius:6px;background:var(--ground);color:var(--ink)}
+  .ctl select{min-width:150px}
+  .ctl input[type=search]{min-width:190px}
+  .bar .sp{flex:1}
+  .btn{font:inherit;font-size:13.5px;padding:7px 12px;border:1px solid var(--line-2);background:var(--ground);color:var(--ink);border-radius:6px;cursor:pointer;white-space:nowrap}
+  .btn:hover{background:var(--raised)}
+  .btn.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .seg{display:flex;border:1px solid var(--line-2);border-radius:6px;overflow:hidden}
+  .seg button{font:inherit;font-size:13.5px;padding:7px 13px;border:0;background:var(--ground);color:var(--t2);cursor:pointer}
+  .seg button.on{background:var(--brand);color:#fff}
+  /* meta line */
+  .meta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--t2)}
+  .meta b{color:var(--ink)}
+  .meta .scope{font-family:var(--mono);font-size:12px;background:var(--raised);padding:2px 7px;border-radius:4px;color:var(--t2)}
+  /* table */
+  .tablewrap{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:70vh;background:var(--ground)}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+  thead th{position:sticky;top:0;z-index:3;background:var(--raised);text-align:left;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);font-weight:600;padding:8px 9px;border-bottom:1px solid var(--line-2);white-space:nowrap;cursor:pointer;user-select:none}
+  thead th:hover{color:var(--ink)}
+  thead th .ar{color:var(--accent-ink);margin-left:3px}
+  tbody td{padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+  tbody tr:hover td{background:var(--sunken)}
+  td.num,th.num{text-align:right;font-family:var(--mono);font-size:12.5px}
+  td.mono{font-family:var(--mono);font-size:12.5px}
+  th.pin,td.pin{position:sticky;left:0;z-index:2;background:var(--ground);border-right:1px solid var(--line-2)}
+  thead th.pin{z-index:4;background:var(--raised)}
+  tbody tr:hover td.pin{background:var(--sunken)}
+  .addr{display:flex;flex-direction:column;gap:0}
+  .addr .s{font-weight:500}
+  .addr .c{font-size:11.5px;color:var(--t3)}
+  .dis{display:flex;align-items:center;gap:7px}
+  .dis .bar-t{width:44px;height:5px;border-radius:3px;background:var(--raised);overflow:hidden;flex:none}
+  .dis .bar-t i{display:block;height:100%;background:var(--brand);opacity:.55}
+  tfoot td{position:sticky;bottom:0;background:var(--raised);font-weight:600;padding:8px 9px;border-top:1px solid var(--line-2);font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+  tfoot td.pin{z-index:3}
+  /* board */
+  .board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(252px,1fr);gap:11px;overflow-x:auto;padding-bottom:6px}
+  .bcol{background:var(--sunken);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:120px}
+  .bcol h3{margin:0;padding:9px 11px;font-size:13px;font-weight:600;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .bcol h3 .n{font-family:var(--mono);font-size:11px;color:var(--t3)}
+  .bcol .cards{padding:8px;display:flex;flex-direction:column;gap:7px}
+  .card{background:var(--ground);border:1px solid var(--line);border-radius:8px;padding:9px 10px;display:flex;flex-direction:column;gap:5px}
+  .card .num{font-family:var(--mono);font-size:11px;color:var(--t3)}
+  .card .st{font-weight:600;font-size:13.5px;line-height:1.25}
+  .card .ct{font-size:11.5px;color:var(--t3)}
+  .card .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:var(--t2)}
+  .card .amt{font-family:var(--mono);font-weight:600;color:var(--ink)}
+  .card .sub{font-size:11.5px;color:var(--t2)}
+  .bcol .tot{padding:7px 11px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11.5px;color:var(--t2);display:flex;justify-content:space-between}
+  /* panel */
+  .panel{position:fixed;inset:0;background:rgba(8,10,16,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .panel.on{display:flex}
+  .panel .box{background:var(--ground);border:1px solid var(--line-2);border-radius:12px;max-width:760px;width:100%;max-height:82vh;display:flex;flex-direction:column;overflow:hidden}
+  .panel .box>h3{margin:0;padding:13px 16px;border-bottom:1px solid var(--line);font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .panel .box>h3 button{font:inherit;border:0;background:none;color:var(--t3);font-size:20px;cursor:pointer;line-height:1}
+  .panel .body{padding:14px 16px;overflow:auto}
+  .panel .foot{padding:11px 16px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:5px 14px}
+  .cols label{display:flex;gap:7px;align-items:baseline;font-size:13px;padding:3px 0;cursor:pointer}
+  .cols label .src{font-size:11px;color:var(--t3);margin-left:auto;font-family:var(--mono);white-space:nowrap}
+  .cols .grp{grid-column:1/-1;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin-top:9px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+  .note{background:var(--sunken);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:10px 13px;font-size:13px;color:var(--t2);margin-bottom:12px}
+  .note b{color:var(--ink)}
+  .savedlist{display:flex;flex-direction:column;gap:6px}
+  .savedlist div{display:flex;gap:9px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:7px;font-size:13px}
+  .savedlist div .nm{font-weight:600}
+  .savedlist div .sp{flex:1}
+  .empty{padding:36px;text-align:center;color:var(--t3);font-size:14px}
+  footer{color:var(--t3);font-size:12px;border-top:1px solid var(--line);padding-top:12px}
+  footer code{font-family:var(--mono)}
+  @media print{ .bar,.panel,footer .noprint{display:none} .tablewrap{max-height:none;border:0} thead th{position:static} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Monocle OS · Pulse · the pipeline, read-only</div>
+    <h1>Pulse</h1>
+    <p class="lede">Every live loan as a row, with the columns that matter at the stage it has reached. Nothing here is editable — each value says which tab owns it. Days in status is the only timing signal: no due dates, nothing overdue.</p>
+  </header>
+
+  <div class="bar">
+    <div class="ctl"><label>I am</label><select id="role"></select></div>
+    <div class="ctl"><label>Stage</label><select id="stage"></select></div>
+    <div class="ctl"><label>Capital source</label><select id="cap"></select></div>
+    <div class="ctl"><label>Search</label><input id="q" type="search" placeholder="address, loan number, guarantor…"></div>
+    <div class="sp"></div>
+    <div class="ctl"><label>View</label>
+      <div class="seg"><button id="v-queue" class="on">Queue</button><button id="v-board">Board</button></div>
+    </div>
+    <div class="ctl"><label>&nbsp;</label><button class="btn" id="btn-cols">Columns</button></div>
+    <div class="ctl"><label>&nbsp;</label><button class="btn" id="btn-saved">Saved views</button></div>
+    <div class="ctl"><label>&nbsp;</label><button class="btn" id="btn-csv">Export</button></div>
+    <div class="ctl"><label>&nbsp;</label><button class="btn" id="btn-print">Print / PDF</button></div>
+  </div>
+
+  <div class="meta" id="meta"></div>
+  <div id="view-queue"><div class="tablewrap" id="tablewrap"></div></div>
+  <div id="view-board" style="display:none"><div class="board" id="board"></div></div>
+
+  <footer>
+    <span class="noprint">Pulse renders <code>reporting.pulse</code> — one row per loan, served from the read replica. Columns follow the stage, from <code>07-data-fields.md</code> Tab: Pulse. Layouts are kept per person in <code>saved_views</code>.<br></span>
+    <b>The 24 loans below are invented for this prototype.</b> The real pipeline is deliberately not in this folder.
+  </footer>
+</div>
+
+<div class="panel" id="panel"><div class="box">
+  <h3><span id="panel-title"></span><button id="panel-x">×</button></h3>
+  <div class="body" id="panel-body"></div>
+  <div class="foot" id="panel-foot"></div>
+</div></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE COLUMN CATALOGUE — transcribed from 07-data-fields.md, Tab: Pulse.
+   phases: which stages show the column (1 Pre-Approval … 6 Approved / Closing)
+   src:    which tab actually edits it — D-028 requires every value to say so
+   ═══════════════════════════════════════════════════════════════════════════ */
+const ALL = [1,2,3,4,5,6];
+const COLUMNS = [
+  // ── Always
+  {k:'lo',                n:'LO',                       t:'text',  phases:ALL,          view:'lo_last_name', src:'Transaction · LO Assignment',    grp:'Always'},
+  {k:'cm',                n:'CM',                       t:'text',  phases:ALL,          view:'client_manager', src:'Assignment',                     grp:'Always'},
+  {k:'capital_source',    n:'Capital Source',           t:'text',  phases:ALL,          view:'capital_source', src:'Loan',                           grp:'Always'},
+  {k:'address',           n:'Property Address',         t:'addr',  phases:ALL,          view:'property_street', src:'Project',                        grp:'Always'},
+  {k:'city',              n:'Property City',            t:'text',  phases:ALL,          view:'property_city', src:'Project',                        grp:'Always'},
+  {k:'state',             n:'Property State',           t:'text',  phases:ALL,          view:'property_state', src:'Project',                        grp:'Always'},
+  {k:'transaction_type',  n:'Transaction Type',         t:'text',  phases:ALL,          view:'transaction_type', src:'Project',                        grp:'Always'},
+  {k:'loan_type',         n:'Loan Type',                t:'text',  phases:ALL,          view:'loan_type', src:'Project',                        grp:'Always'},
+  {k:'property_type',     n:'Property Type',            t:'text',  phases:ALL,          view:'property_type', src:'Project',                        grp:'Always'},
+  {k:'total_loan',        n:'Total Loan Amount',        t:'money', phases:ALL,          view:'total_loan_amount', finality:true, src:'Loan',                           grp:'Always'},
+  {k:'upb',               n:'UPB',                      t:'money', phases:ALL,          absent:true, finality:true, src:'Loan',                           grp:'Always'},
+  {k:'note_rate',         n:'Note Rate',                t:'pct',   phases:ALL,          view:'note_rate', src:'Loan',                           grp:'Always'},
+  {k:'days_in_status',    n:'Days in Current Status',   t:'days',  phases:ALL,          view:'days_in_current_status', src:'Calculated',                     grp:'Always'},
+  {k:'loi_funding_date',  n:'LOI Funding Date',         t:'date',  phases:ALL,          view:'loi_funding_date', src:'Loan',                           grp:'Always'},
+  {k:'loi_to_funding',    n:'Signed LOI → LOI Funding', t:'int',   phases:ALL,          absent:true, src:'Calculated',                     grp:'Always'},
+  // ── Pre-Approval, and both reviews
+  {k:'sub_status',        n:'Sub-Status',               t:'text',  phases:[1,4,5],      absent:true, src:'Status',                         grp:'Pre-Approval, and both reviews'},
+  // ── From Pre-Processing
+  {k:'psa_closing',       n:'PSA Closing Date',         t:'date',  phases:[2,3,4,5,6],  view:'psa_closing_date', src:'Transaction',                    grp:'From Pre-Processing'},
+  {k:'appraisal_status',  n:'Appraisal Status',         t:'text',  phases:[2,3,4,5],    view:'appraisal_status', src:'Transaction · Appraisal',        grp:'From Pre-Processing'},
+  {k:'appraisal_out',     n:'Appraisal Outstanding',    t:'text',  phases:[2,3,4,5],    view:'appraiser_needs', src:'Calculated',                     grp:'From Pre-Processing'},
+  {k:'ba_status',         n:'BA Status',                t:'text',  phases:[2,3,4,5],    view:'budget_status', src:'Transaction · Budget',           grp:'From Pre-Processing'},
+  {k:'ba_out',            n:'BA Outstanding',           t:'text',  phases:[2,3,4,5],    view:'budget_vendor_needs', src:'Calculated',                     grp:'From Pre-Processing'},
+  {k:'vom_status',        n:'VOM Status',               t:'text',  phases:[2,3,4,5],    view:'vom_status', src:'Transaction · Refinance facts',  grp:'From Pre-Processing'},
+  {k:'payoff_status',     n:'Payoff Status',            t:'text',  phases:[2,3,4,5],    view:'payoff_status', src:'Transaction · Refinance facts',  grp:'From Pre-Processing'},
+  {k:'appraisal_co',      n:'Appraisal Company',        t:'text',  phases:[2,3,4,5],    view:'appraisal_company', src:'Transaction · Appraisal',        grp:'From Pre-Processing'},
+  {k:'track_record',      n:'Track Record Status',      t:'text',  phases:[2,3,4,5],    view:'track_record_status', src:'Sponsor',                        grp:'From Pre-Processing'},
+  {k:'auth_status',       n:'Authorization Status',     t:'text',  phases:[2,3,4,5],    view:'authorization_status', src:'Sponsor',                        grp:'From Pre-Processing'},
+  {k:'portfolio_refi',    n:'Portfolio Refinance',      t:'yn',    phases:[2,3,4,5,6],  view:'portfolio_refinance', src:'Project',                        grp:'From Pre-Processing'},
+  {k:'repeat_borrower',   n:'Repeat Borrower',          t:'yn',    phases:[2,3,4,5,6],  view:'repeat_borrower', src:'Sponsor',                        grp:'From Pre-Processing'},
+  // ── From Processing
+  {k:'target_submission', n:'Target Submission Date',   t:'date',  phases:[3,4,5,6],    view:'target_submission_date', src:'Loan',                           grp:'From Processing'},
+  {k:'target_funding',    n:'Target Funding Date',      t:'date',  phases:[3,4,5,6],    view:'target_funding_date', src:'Loan',                           grp:'From Processing'},
+  {k:'target_appraisal',  n:'Target Appraisal Date',    t:'date',  phases:[3,4,5],      view:'appraisal_target', src:'Transaction · Appraisal',        grp:'From Processing'},
+  {k:'target_budget',     n:'Target Budget Date',       t:'date',  phases:[3,4,5],      absent:true, src:'Transaction · Budget',           grp:'From Processing'},
+  {k:'budget_to_appr',    n:'Budget to Appraiser',      t:'yn',    phases:[3,4,5],      view:'budget_to_appraiser', src:'Transaction · Budget',           grp:'From Processing'},
+  {k:'insurance_paid',    n:'Insurance Paid',           t:'yn',    phases:[3,4,5,6],    view:'insurance_paid', src:'Loan',                           grp:'From Processing'},
+  {k:'rate_lock_exp',     n:'Rate Lock Expiration',     t:'date',  phases:[3,4,5,6],    view:'rate_lock_expiration', src:'Loan',                           grp:'From Processing'},
+];
+
+const STAGES = [
+  {ord:1, key:'pre_approval',    name:'Pre-Approval'},
+  {ord:2, key:'pre_processing',  name:'Pre-Processing'},
+  {ord:3, key:'processing',      name:'Processing'},
+  {ord:4, key:'internal_review', name:'Internal Review'},
+  {ord:5, key:'investor_review', name:'Investor Review'},
+  {ord:6, key:'closing',         name:'Approved / Closing'},
+];
+
+/* Row scope — which loans a role may see at all (05-roles.md, Loans list). */
+const ROLES = [
+  {k:'credit',              n:'Credit',            scope:'all',          sql:'true'},
+  {k:'admin',               n:'Admin',             scope:'all',          sql:'true'},
+  {k:'management',          n:'Management',        scope:'all',          sql:'true'},
+  {k:'loan_officer',        n:'Loan Officer — R. Ayala', scope:'own',   sql:"l.lo = 'R. Ayala'"},
+  {k:'client_management',   n:'Client Manager — S. Brandt', scope:'own', sql:"l.cm = 'S. Brandt'"},
+  {k:'internal_underwrite', n:'Internal UW',       scope:'queue',        sql:'exists (select 1 from review_queue q where q.loan_id = l.id and q.user_id = :me)'},
+  {k:'closing',             n:'Closing',           scope:'approved',     sql:"l.stage_key = 'closing' or l.investor_approved_at is not null"},
+];
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════════════════════
+   LIVE DATA — reporting.pulse, over HTTP.
+
+   Nothing is shaped here. The server runs the view, applies the role's row
+   scope as a WHERE clause, and returns whatever comes back; this file only
+   renames the columns to the labels Dan's sheet uses and formats them.
+
+   Start it with:  cd pulse-server && npm start
+   ═══════════════════════════════════════════════════════════════════════════ */
+const API = (location.port === '8080' ? '' : 'http://localhost:8080');
+let LOANS = [];
+let LAST = null;          // the last API envelope: scope, sql, timing
+
+/* the database stores machine values; Dan's sheet reads words */
+const WORD = {
+  purchase:'Purchase', cash_out_refi:'C/O', no_cash_out_refi:'NCO',
+  bridge:'Bridge', light_reno:'Light Reno', heavy_reno:'Heavy Reno', guc:'GUC', dscr:'DSCR',
+  sfr:'SFR', two_to_four:'2-4 Unit', mfr:'MFR',
+  not_ordered:'Not Ordered', ordered:'Ordered', received:'Received',
+  no_initial:'No Initial', initial:'Initial', complete:'Complete',
+  none:'None', budget:'Budget', plans:'Plans', budget_and_plans:'Budget & Plans',
+  direct:'Direct', broker:'Broker',
+};
+const word = v => (typeof v === 'string' && WORD[v]) ? WORD[v] : v;
+const day  = v => v == null ? '' : String(v).slice(0,10);   // the view returns timestamps
+
+/* one view row → one dashboard row */
+function adapt(r){
+  const out = { loan_number:r.loan_number, status:r.status, stage_ord:Number(r.stage_ord),
+                stage:(STAGES.find(s=>s.name===r.stage)||{}).key, sub_status:'' };
+  for (const c of COLUMNS){
+    if (c.absent) { out[c.k] = null; continue; }
+    let v = r[c.view];
+    if (c.t === 'date')   v = day(v);
+    else if (c.t === 'money' || c.t === 'pct' || c.t === 'days' || c.t === 'int') v = v == null ? null : Number(v);
+    else if (c.t !== 'yn') v = word(v);
+    out[c.k] = v;
+  }
+  out.address = r.property_street; out.city = r.property_city; out.state = r.property_state;
+  return out;
+}
+
+async function load(){
+  const p = new URLSearchParams({ role: ST.role, stage: ST.stage==='all' ? 'all' : (STAGES.find(s=>s.key===ST.stage)||{}).name,
+                                  capital_source: ST.cap, q: ST.q });
+  const res = await fetch(API + '/api/pulse?' + p);
+  if (!res.ok) throw new Error('API ' + res.status);
+  LAST = await res.json();
+  LOANS = LAST.rows.map(adapt);
+}
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════════════════════
+   RENDER
+   ═══════════════════════════════════════════════════════════════════════════ */
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = v => v==null||v===''?'—':'$'+Number(v).toLocaleString('en-US');
+const pct   = v => v==null||v===''?'—':Number(v).toFixed(2)+'%';
+const stageOf = k => STAGES.find(s=>s.key===k);
+
+const ST = {
+  role:'credit', stage:'all', cap:'all', q:'', view:'queue',
+  sort:{k:'days_in_status', dir:-1},
+  chosen:null,        // null = follow the stage's own column set
+  pinned:['loan_number'],
+};
+
+/* Which columns does this stage show? */
+function stageColumns(){
+  if (ST.stage === 'all') {
+    // Every column that any visible loan's stage would show.
+    const ords = [...new Set(LOANS.map(l=>l.stage_ord))];
+    return COLUMNS.filter(c => c.phases.some(p => ords.includes(p)));
+  }
+  const ord = stageOf(ST.stage).ord;
+  return COLUMNS.filter(c => c.phases.includes(ord));
+}
+function activeColumns(){
+  const avail = stageColumns();
+  if (!ST.chosen) return avail;
+  const set = new Set(ST.chosen);
+  return avail.filter(c => set.has(c.k));
+}
+
+/* The server has already applied the row scope and the filters in SQL. All
+   that is left here is the sort the user clicked. */
+function visibleLoans(){
+  const rows = LOANS.slice();
+  const c = COLUMNS.find(x=>x.k===ST.sort.k);
+  rows.sort((a,b)=>{
+    let A=a[ST.sort.k], B=b[ST.sort.k];
+    if (c && (c.t==='money'||c.t==='pct'||c.t==='days'||c.t==='int')) { A=Number(A)||0; B=Number(B)||0; }
+    else { A=String(A??'').toLowerCase(); B=String(B??'').toLowerCase(); }
+    return A<B ? -ST.sort.dir : A>B ? ST.sort.dir : 0;
+  });
+  return rows;
+}
+
+/* Amounts are "Not Final" until Internal Review — 07-data-fields.md. */
+const isFinal = l => l.stage_ord >= 4;
+
+function cell(l, c){
+  if (c.absent) return '<span class="chip warn" title="'+esc(c.n)+' is specified for Pulse in 07-data-fields.md but reporting.pulse does not compute it yet">not in the view</span>';
+  const v = l[c.k];
+  if (c.t==='addr') return '<div class="addr"><span class="s">'+esc(l.address)+'</span><span class="c">'+esc(l.city)+', '+esc(l.state)+'</span></div>';
+  if (v===''||v==null) return '<span style="color:var(--t3)">—</span>';
+  if (c.t==='money') return money(v)+(c.finality?' <span class="chip '+(isFinal(l)?'ok':'mute')+'">'+(isFinal(l)?'Final':'Not Final')+'</span>':'');
+  if (c.t==='pct')   return pct(v);
+  if (c.t==='yn')    return v ? '<span class="chip info">Yes</span>' : '<span class="chip mute">No</span>';
+  if (c.t==='days')  { const max=Math.max(...visibleLoans().map(x=>x.days_in_status),1);
+                       return '<span class="dis"><span class="bar-t"><i style="width:'+Math.round(v/max*100)+'%"></i></span>'+v+'</span>'; }
+  if (c.t==='int')   return v===0 ? '<span style="color:var(--t3)">—</span>' : v;
+  return esc(v);
+}
+
+function drawQueue(){
+  const cols = activeColumns(), rows = visibleLoans();
+  if (!rows.length) { $('#tablewrap').innerHTML = '<div class="empty">No loans match. '+
+    (ROLES.find(r=>r.k===ST.role).scope!=='all' ? 'This role only sees '+ROLES.find(r=>r.k===ST.role).scope+' loans.' : '')+'</div>'; return; }
+  const th = (c,extra) => '<th class="'+(c.t==='money'||c.t==='pct'||c.t==='int'?'num ':'')+(extra||'')+'" data-k="'+c.k+'" title="'+esc(c.src==='Calculated'?'Calculated':'Edited on '+c.src)+'">'+
+    esc(c.n)+(ST.sort.k===c.k?'<span class="ar">'+(ST.sort.dir>0?'▲':'▼')+'</span>':'')+'</th>';
+  let h = '<table><thead><tr><th class="pin" data-k="loan_number" title="Edited on Loan">Loan'+
+    (ST.sort.k==='loan_number'?'<span class="ar">'+(ST.sort.dir>0?'▲':'▼')+'</span>':'')+'</th>'+
+    '<th data-k="status" title="Set by the stage machine">Status</th>'+
+    cols.map(c=>th(c)).join('')+'</tr></thead><tbody>';
+  for (const l of rows){
+    h += '<tr><td class="pin mono">'+esc(l.loan_number)+'</td>'+
+         '<td><b>'+esc(l.status)+'</b>'+(l.sub_status?'<div style="font-size:11.5px;color:var(--t3)">'+esc(l.sub_status)+'</div>':'')+'</td>'+
+         cols.map(c=>'<td class="'+(c.t==='money'||c.t==='pct'||c.t==='int'?'num':c.t==='date'?'mono':'')+'">'+cell(l,c)+'</td>').join('')+'</tr>';
+  }
+  // totals — only where a total means something
+  const totalable = cols.filter(c=>c.t==='money');
+  h += '</tbody><tfoot><tr><td class="pin">'+rows.length+' loans</td><td></td>'+
+    cols.map(c=>{
+      if (c.t==='money'){ const s=rows.reduce((n,l)=>n+(Number(l[c.k])||0),0); return '<td class="num">'+money(s)+'</td>'; }
+      if (c.k==='days_in_status'){ const a=rows.reduce((n,l)=>n+l.days_in_status,0)/rows.length; return '<td>avg '+a.toFixed(1)+'</td>'; }
+      return '<td></td>';
+    }).join('')+'</tr></tfoot></table>';
+  $('#tablewrap').innerHTML = h;
+  $$('#tablewrap thead th').forEach(t=>t.addEventListener('click',()=>{
+    const k=t.dataset.k; if(!k) return;
+    ST.sort = (ST.sort.k===k) ? {k, dir:-ST.sort.dir} : {k, dir:1};
+    draw();
+  }));
+}
+
+function drawBoard(){
+  const rows = visibleLoans();
+  $('#board').innerHTML = STAGES.map(s=>{
+    const items = rows.filter(l=>l.stage===s.key);
+    const sum = items.reduce((n,l)=>n+l.total_loan,0);
+    return '<div class="bcol"><h3>'+esc(s.name)+'<span class="n">'+items.length+'</span></h3><div class="cards">'+
+      (items.length ? items.map(l=>
+        '<div class="card"><span class="num">'+esc(l.loan_number)+'</span>'+
+        '<span class="st">'+esc(l.address)+'</span>'+
+        '<span class="ct">'+esc(l.city)+', '+esc(l.state)+' · '+esc(l.loan_type)+' · '+esc(l.transaction_type)+'</span>'+
+        '<div class="row"><span class="amt">'+money(l.total_loan)+'</span><span>'+esc(l.capital_source)+'</span></div>'+
+        '<div class="row"><span>'+esc(l.status)+'</span><span>'+l.days_in_status+'d in status</span></div>'+
+        (l.sub_status?'<div class="sub">'+esc(l.sub_status)+'</div>':'')+
+        '</div>').join('') : '<div style="padding:10px;color:var(--t3);font-size:12.5px">None</div>')+
+      '</div><div class="tot"><span>'+items.length+'</span><span>'+money(sum)+'</span></div></div>';
+  }).join('');
+}
+
+function drawMeta(){
+  const role = ROLES.find(r=>r.k===ST.role);
+  const rows = visibleLoans(), cols = activeColumns();
+  const sum = rows.reduce((n,l)=>n+l.total_loan,0);
+  $('#meta').innerHTML =
+    '<span><b>'+rows.length+'</b> loans</span>'+
+    '<span><b>'+money(sum)+'</b> total</span>'+
+    '<span><b>'+cols.length+'</b> columns'+(ST.stage==='all'?' (every stage)':' at '+esc(stageOf(ST.stage).name))+'</span>'+
+    '<span class="scope" title="the row scope, as sent to PostgreSQL">'+
+      (LAST && LAST.scope ? (LAST.scope.sql==='true' ? 'no WHERE clause — this role sees every loan' : 'WHERE '+esc(LAST.scope.sql)) : '…')+'</span>'+
+    (LAST ? '<span style="color:var(--t3)">reporting.pulse · '+LAST.ms+' ms</span>' : '')+
+    '<span style="color:var(--t3)">read-only · days in status is the only clock</span>';
+}
+
+async function refresh(){
+  try {
+    $('#meta').innerHTML = '<span style="color:var(--t3)">querying reporting.pulse…</span>';
+    await load();
+    draw();
+  } catch (e) {
+    $('#meta').innerHTML = '<span class="chip stop">no data</span>';
+    $('#tablewrap').innerHTML = '<div class="empty"><b>The Pulse server is not answering.</b><br>'+
+      'Start it with <code style="font-family:var(--mono)">cd pulse-server &amp;&amp; npm start</code>, then reload.<br>'+
+      '<span style="font-size:12.5px">'+esc(e.message)+'</span></div>';
+  }
+}
+
+function draw(){
+  $('#view-queue').style.display = ST.view==='queue' ? '' : 'none';
+  $('#view-board').style.display = ST.view==='board' ? '' : 'none';
+  $('#v-queue').classList.toggle('on', ST.view==='queue');
+  $('#v-board').classList.toggle('on', ST.view==='board');
+  drawMeta();
+  if (ST.view==='queue') drawQueue(); else drawBoard();
+}
+</script>
+<script>
+/* ── controls, panels, saved views, export ───────────────────────────────── */
+$('#role').innerHTML  = ROLES.map(r=>'<option value="'+r.k+'">'+esc(r.n)+'</option>').join('');
+$('#stage').innerHTML = '<option value="all">All stages</option>'+STAGES.map(s=>'<option value="'+s.key+'">'+s.ord+' · '+esc(s.name)+'</option>').join('');
+$('#cap').innerHTML   = '<option value="all">All sources</option>'+[...new Set(LOANS.map(l=>l.capital_source))].sort().map(c=>'<option>'+esc(c)+'</option>').join('');
+$('#role').onchange  = e=>{ ST.role=e.target.value; refresh(); };
+$('#stage').onchange = e=>{ ST.stage=e.target.value; ST.chosen=null; refresh(); };
+$('#cap').onchange   = e=>{ ST.cap=e.target.value; refresh(); };
+$('#q').oninput      = e=>{ ST.q=e.target.value; clearTimeout(window._qt); window._qt=setTimeout(refresh,220); };
+$('#v-queue').onclick= ()=>{ ST.view='queue'; draw(); };
+$('#v-board').onclick= ()=>{ ST.view='board'; draw(); };
+
+const panel = $('#panel');
+const closePanel = ()=>panel.classList.remove('on');
+$('#panel-x').onclick = closePanel;
+panel.onclick = e=>{ if(e.target===panel) closePanel(); };
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closePanel(); });
+function openPanel(title, body, foot){
+  $('#panel-title').textContent = title;
+  $('#panel-body').innerHTML = body;
+  $('#panel-foot').innerHTML = foot||'';
+  panel.classList.add('on');
+}
+
+$('#btn-cols').onclick = ()=>{
+  const avail = stageColumns();
+  const chosen = new Set(ST.chosen || avail.map(c=>c.k));
+  const groups = [...new Set(avail.map(c=>c.grp))];
+  const body =
+    '<div class="note"><b>Columns follow the stage.</b> This list is what Dan’s own sheet shows at '+
+    (ST.stage==='all'?'the stages currently on screen':esc(stageOf(ST.stage).name))+
+    '. Once a loan is approved the appraisal, budget, VOM, payoff, track-record and authorization columns drop away — that work is done.<br>'+
+    'Every column says which tab actually edits it, because Pulse never edits anything (D-028).</div>'+
+    '<div class="cols">'+groups.map(g=>'<div class="grp">'+esc(g)+'</div>'+
+      avail.filter(c=>c.grp===g).map(c=>'<label><input type="checkbox" data-c="'+c.k+'"'+(chosen.has(c.k)?' checked':'')+'>'+
+        '<span>'+esc(c.n)+'</span><span class="src">'+esc(c.src==='Calculated'?'Calculated':'Edited on '+c.src)+'</span></label>').join('')
+    ).join('')+'</div>';
+  openPanel('Columns', body,
+    '<button class="btn" id="c-all">Select all</button><button class="btn" id="c-none">Clear</button>'+
+    '<span class="sp" style="flex:1"></span><button class="btn on" id="c-apply">Apply</button>');
+  $('#c-all').onclick  = ()=>$$('#panel-body input').forEach(i=>i.checked=true);
+  $('#c-none').onclick = ()=>$$('#panel-body input').forEach(i=>i.checked=false);
+  $('#c-apply').onclick= ()=>{ ST.chosen = $$('#panel-body input').filter(i=>i.checked).map(i=>i.dataset.c); closePanel(); draw(); };
+};
+
+/* saved_views — per person, shareable. localStorage stands in for the table. */
+const KEY='monocle.pulse.savedViews';
+const readSaved = ()=>{ try{ return JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ return []; } };
+const writeSaved = v=>{ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} };
+
+$('#btn-saved').onclick = ()=>{
+  const views = readSaved();
+  const body =
+    '<div class="note"><b>This is <code>saved_views</code>.</b> One row per person per layout — the columns, the filters and the sort, with a flag for whether colleagues may use it. Here it is kept in your browser; in the platform it is a table.</div>'+
+    (views.length ? '<div class="savedlist">'+views.map((v,i)=>
+      '<div><span class="nm">'+esc(v.name)+'</span>'+(v.shared?'<span class="chip info">shared</span>':'<span class="chip mute">private</span>')+
+      '<span class="sp"></span><button class="btn" data-load="'+i+'">Load</button><button class="btn" data-del="'+i+'">Delete</button></div>').join('')+'</div>'
+      : '<div class="empty" style="padding:22px">No saved views yet.</div>');
+  openPanel('Saved views', body,
+    '<input id="sv-name" placeholder="Name this layout" style="font:inherit;font-size:13.5px;padding:7px 9px;border:1px solid var(--line-2);border-radius:6px;background:var(--ground);color:var(--ink);flex:1">'+
+    '<label style="font-size:13px;color:var(--t2);display:flex;gap:6px;align-items:center"><input type="checkbox" id="sv-shared">share</label>'+
+    '<button class="btn on" id="sv-save">Save current</button>');
+  $$('#panel-body [data-load]').forEach(b=>b.onclick=()=>{
+    const v=readSaved()[+b.dataset.load];
+    ST.stage=v.stage; ST.cap=v.cap; ST.chosen=v.chosen; ST.sort=v.sort;
+    $('#stage').value=v.stage; $('#cap').value=v.cap;
+    closePanel(); draw();
+  });
+  $$('#panel-body [data-del]').forEach(b=>b.onclick=()=>{
+    const v=readSaved(); v.splice(+b.dataset.del,1); writeSaved(v); $('#btn-saved').onclick();
+  });
+  $('#sv-save').onclick=()=>{
+    const name=$('#sv-name').value.trim(); if(!name) return;
+    const v=readSaved();
+    v.push({name, shared:$('#sv-shared').checked, stage:ST.stage, cap:ST.cap, chosen:ST.chosen, sort:ST.sort});
+    writeSaved(v); $('#btn-saved').onclick();
+  };
+};
+
+$('#btn-csv').onclick = ()=>{
+  const cols = activeColumns(), rows = visibleLoans();
+  const esc2 = v => '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const head = ['Loan','Status','Sub-Status',...cols.map(c=>c.n)];
+  const body = rows.map(l=>[l.loan_number,l.status,l.sub_status,...cols.map(c=>
+    c.t==='addr' ? l.address : c.t==='yn' ? (l[c.k]?'Yes':'No') : l[c.k])]);
+  const csv = [head,...body].map(r=>r.map(esc2).join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='pulse.csv'; a.click(); URL.revokeObjectURL(a.href);
+};
+$('#btn-print').onclick = ()=>window.print();
+
+refresh();
+</script>
+</body>
+</html>

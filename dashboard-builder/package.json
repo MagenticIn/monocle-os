@@ -1,0 +1,20 @@
+{
+  "name": "monocle-dashboard-builder",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Workflow + dashboard builder POC \u2014 React/Vite, Bun/Hono, PostgreSQL.",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "setup": "bun install && bun run db:reset",
+    "db:reset": "bun --env-file=.env server/src/seed/reset.ts",
+    "dev": "bun --env-file=.env --watch server/src/index.ts & API=$!; trap \"kill $API 2>/dev/null\" EXIT INT TERM; bun run --cwd web dev",
+    "dev:server": "bun --env-file=.env --watch server/src/index.ts",
+    "dev:web": "bun run --cwd web dev",
+    "build": "bun run --cwd web build",
+    "db:tours": "bun --env-file=.env server/src/seed/reseed-tutorials.ts"
+  }
+}

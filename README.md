@@ -63,6 +63,24 @@ commercial terms anywhere in this folder, by design.
 | [`09-architecture-and-hosting.md`](09-architecture-and-hosting.md) | How it runs, and why each piece is there |
 | [`13-system-design.md`](13-system-design.md) | How the application is built — the stage machine and its four gates, what enforces the permission matrix, the API surface, and the work that leaves the platform |
 
+**Phase 2 — the configurable platform**
+
+D-016 put all of this out of Phase 1. It is here because the Phase 1 schema was
+deliberately built so it could be added without a rewrite, and the first two
+milestones are worth doing either way.
+
+| | |
+|---|---|
+| [`14-dynamic-workflow.html`](14-dynamic-workflow.html) | The design — the same process held as rows rather than code. Nine areas, 101 tables, every column and constraint, plus a live permission explorer and a Needs List simulator. Download and open it |
+| [`15-walkthrough.html`](15-walkthrough.html) | One loan, start to finish — the behaviour any configuration has to keep producing |
+| [`16-pulse.html`](16-pulse.html) + [`pulse-server/`](pulse-server/) | The pipeline dashboard, served from the real reporting views |
+| [`17-workflow-builder-plan.md`](17-workflow-builder-plan.md) | **The build plan for the admin studio** — the eleven screens, what lands in what order, the invariant each milestone establishes, and what is still owed before the permission matrix can be finished |
+| [`18-admin-console-plan.md`](18-admin-console-plan.md) | **The plan for the frontend-only admin console** — all nine areas and all eleven surfaces as one React application with no server, its constraints generated from the design itself, plus a loan runner that drives a loan through the published configuration |
+| [`19-loan-workflow-engine-plan.html`](19-loan-workflow-engine-plan.html) | **The backend plan for the dynamic workflow** — one published, versioned workflow running the whole loan: the condition and formula languages, 63 new tables with every column, the engine's read and write paths, the API, permissions, publishing, twelve UI mockups, an eight-phase build plan and the decisions still needed. Fitted to the current backend (Bun, Hono, Drizzle, Cerbos) and the engine already in the frontend. Download and open it |
+| [`admin-console/`](admin-console/) | **The console, step P0** — the kernel and the catalogue. All 101 tables loaded from the design document itself, 762 of its 803 constraints enforced in the browser, and 25 conformance cases that each name the constraint that must refuse them |
+| [`studio/`](studio/) | **The stage machine editor** — M2 of the plan, running against the real tables. Draw the process, and the validator refuses a publish that would strand a loan |
+| [`dashboard-builder/`](dashboard-builder/) | A working POC of the pattern at small scale — configuration held as rows, compiled to SQL at read time, with a draft/publish lifecycle and a guided tour. Not the configuration engine; a demonstration of its shape |
+
 **The record**
 
 | | |

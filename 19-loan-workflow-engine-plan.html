@@ -1,0 +1,1941 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monacle Loan Workflow Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap">
+<style>
+/* Layout: a technical plan in the Monacle OS v2 language (Orbit UI: warm neutrals, navy #273266, light only by design).
+   Sticky contents rail on wide screens, one reading column; mockups and schema cards break out to full width. */
+:root {
+  --paper: #f7f6f3;
+  --surface: #ffffff;
+  --surface-2: #f4f3f0;
+  --surface-3: #eceae7;
+  --ink: #241f1a;
+  --ink-2: #5b5650;
+  --ink-3: #726e68;
+  --edge: #e4e2df;
+  --edge-strong: #d3d0cb;
+  --brand: #273266;
+  --brand-hover: #1e2650;
+  --brand-soft: #ecf0fd;
+  --brand-line: #c9d2f2;
+  --ok: #2b8553; --ok-soft: #dcf9e3; --ok-fg: #00572e;
+  --warn: #c4822f; --warn-soft: #fff1cd; --warn-fg: #804b0f;
+  --bad: #c53131; --bad-soft: #ffebeb; --bad-fg: #a01e21;
+  --info: #3375a9; --info-soft: #dff2ff; --info-fg: #185582;
+  --sky: #5fa8d1; --sky-soft: #dbf3ff; --sky-fg: #0d5279;
+  --lav: #9b89d1; --lav-soft: #f0ebff; --lav-fg: #544083;
+  --amber: #ddba56; --amber-soft: #fef3ca; --amber-fg: #745100;
+  --peach: #e29c6c; --peach-soft: #ffebda; --peach-fg: #874220;
+  --mint: #5db994; --mint-soft: #d7f9e8; --mint-fg: #00563e;
+  --rose: #dc7f8b; --rose-soft: #ffe9ec; --rose-fg: #8e2f3e;
+  --sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: "Newsreader", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r-sm: 6px; --r-md: 8px; --r-lg: 12px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15.5px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-inline: 20px;
+  padding-block: 28px 80px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+@media (min-width: 1120px) {
+  .page { grid-template-columns: 228px minmax(0, 1fr); gap: 48px; }
+}
+a { color: var(--brand); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+code { background: var(--surface-2); border: 1px solid var(--edge); border-radius: 4px; padding: 0 4px; color: var(--ink); word-break: break-word; }
+
+/* Contents rail */
+.toc { font-size: 13.5px; }
+.toc-inner { display: flex; flex-direction: column; gap: 2px; }
+@media (min-width: 1120px) {
+  .toc-inner { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); max-height: calc(100vh - 48px); overflow-y: auto; padding-right: 4px; }
+}
+.toc-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; margin-bottom: 8px; }
+.toc a { display: block; text-decoration: none; color: var(--ink-2); padding: 4px 10px; border-radius: var(--r-sm); border-left: 2px solid transparent; }
+.toc a:hover { background: var(--surface-2); color: var(--ink); }
+.toc a .n { font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-right: 6px; }
+@media (max-width: 1119px) {
+  .toc-inner { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .toc-label { width: 100%; margin-bottom: 2px; }
+  .toc a { border: 1px solid var(--edge); background: var(--surface); padding: 3px 10px; border-radius: 999px; font-size: 12.5px; }
+  .toc a .n { display: none; }
+}
+
+main { min-width: 0; display: flex; flex-direction: column; gap: 64px; }
+section { min-width: 0; scroll-margin-top: 24px; }
+.prose { max-width: 74ch; }
+.prose p { margin: 0 0 14px; }
+.prose ul, .prose ol { margin: 0 0 14px; padding-left: 22px; }
+.prose li { margin-bottom: 6px; }
+h1, h2, h3, h4 { text-wrap: balance; margin: 0; }
+h2 {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(1.6rem, 2.4vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin-bottom: 6px;
+}
+h2 + .sub { color: var(--ink-2); margin: 0 0 22px; max-width: 74ch; }
+h3 { font-size: 1.06rem; font-weight: 600; margin: 26px 0 10px; }
+h4 { font-size: .95rem; font-weight: 600; margin: 0 0 6px; }
+.eyebrow { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+.sec-num { font-family: var(--mono); font-size: 12px; color: var(--brand); letter-spacing: .02em; margin-bottom: 6px; display: block; }
+
+/* Hero */
+.hero { display: flex; flex-direction: column; gap: 18px; padding-bottom: 8px; border-bottom: 1px solid var(--edge); }
+.hero h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2.3rem, 5vw, 3.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  max-width: 18ch;
+}
+.hero h1 em { font-style: italic; color: var(--brand); }
+.hero .lead { font-size: 1.12rem; color: var(--ink-2); max-width: 66ch; margin: 0; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  border: 1px solid var(--edge);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+.strip div { padding: 14px 16px; border-right: 1px solid var(--edge); border-bottom: 1px solid var(--edge); margin: 0 -1px -1px 0; }
+.strip b { display: block; font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.strip span { font-size: 12.5px; color: var(--ink-3); }
+
+/* Badges, chips */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; font-weight: 600; line-height: 1;
+  padding: 4px 8px; border-radius: 999px;
+  background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--edge);
+  white-space: nowrap;
+}
+.b-brand { background: var(--brand-soft); color: var(--brand); border-color: var(--brand-line); }
+.b-ok { background: var(--ok-soft); color: var(--ok-fg); border-color: transparent; }
+.b-warn { background: var(--warn-soft); color: var(--warn-fg); border-color: transparent; }
+.b-bad { background: var(--bad-soft); color: var(--bad-fg); border-color: transparent; }
+.b-info { background: var(--info-soft); color: var(--info-fg); border-color: transparent; }
+.b-sky { background: var(--sky-soft); color: var(--sky-fg); border-color: transparent; }
+.b-lav { background: var(--lav-soft); color: var(--lav-fg); border-color: transparent; }
+.b-amber { background: var(--amber-soft); color: var(--amber-fg); border-color: transparent; }
+.b-peach { background: var(--peach-soft); color: var(--peach-fg); border-color: transparent; }
+.b-mint { background: var(--mint-soft); color: var(--mint-fg); border-color: transparent; }
+.b-rose { background: var(--rose-soft); color: var(--rose-fg); border-color: transparent; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+/* Callouts and grids */
+.callout {
+  border: 1px solid var(--brand-line);
+  background: var(--brand-soft);
+  border-radius: var(--r-lg);
+  padding: 16px 18px;
+  max-width: 80ch;
+}
+.callout p { margin: 0 0 8px; }
+.callout p:last-child { margin: 0; }
+.callout.warn { background: var(--warn-soft); border-color: #f1d9a3; }
+.grid-2, .grid-3 { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.panel { background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-lg); padding: 16px 18px; min-width: 0; }
+.panel h4 { display: flex; align-items: center; gap: 8px; }
+.panel p { margin: 6px 0 0; color: var(--ink-2); font-size: 14.5px; }
+.panel ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 14.5px; }
+.panel li { margin-bottom: 4px; }
+
+/* Decision list */
+.decisions { counter-reset: d; display: flex; flex-direction: column; gap: 10px; max-width: 92ch; }
+.decision { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-lg); padding: 14px 16px; }
+.decision::before { counter-increment: d; content: counter(d); font-family: var(--mono); font-size: 12px; color: var(--brand); background: var(--brand-soft); border-radius: 999px; width: 26px; height: 26px; display: grid; place-items: center; }
+.decision b { display: block; margin-bottom: 2px; }
+.decision span { color: var(--ink-2); font-size: 14.5px; }
+
+/* Tables */
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--edge); }
+th { font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; background: var(--surface-2); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.k { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; color: var(--ink); }
+td .muted, .muted { color: var(--ink-3); }
+.method { font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: var(--surface-3); color: var(--ink); }
+.m-get { background: var(--info-soft); color: var(--info-fg); }
+.m-post { background: var(--ok-soft); color: var(--ok-fg); }
+.m-patch, .m-put { background: var(--warn-soft); color: var(--warn-fg); }
+.m-del { background: var(--bad-soft); color: var(--bad-fg); }
+
+/* Code */
+pre.code {
+  background: #1f2233;
+  color: #e6e8f2;
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  margin: 0;
+}
+pre.code .c { color: #8f96b8; }
+pre.code .s { color: #b7e0a5; }
+pre.code .kw { color: #9fb7ff; }
+.diagram { background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-lg); padding: 16px; overflow-x: auto; }
+.diagram pre.mermaid { margin: 0; background: transparent; font-size: 13px; color: var(--ink); }
+.caption { font-size: 13px; color: var(--ink-3); margin-top: 8px; max-width: 80ch; }
+
+/* Schema browser */
+.schema-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 4px 0 16px; }
+.schema-tools input {
+  font: inherit; font-size: 14px; padding: 8px 12px; border-radius: var(--r-md);
+  border: 1px solid var(--edge-strong); background: var(--surface); color: var(--ink); min-width: 0; flex: 1 1 260px; max-width: 420px;
+}
+.area-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: 26px 0 10px; }
+.area-head h3 { margin: 0; }
+.area-head p { margin: 0; color: var(--ink-3); font-size: 13.5px; }
+.tables { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 980px) { .tables { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+details.tcard { background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-lg); min-width: 0; }
+details.tcard > summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+details.tcard > summary::-webkit-details-marker { display: none; }
+.tname { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13.5px; font-weight: 500; }
+.tname::after { content: "–"; margin-left: auto; color: var(--ink-3); font-family: var(--sans); }
+details.tcard:not([open]) .tname::after { content: "+"; }
+.tpurpose { font-size: 13.5px; color: var(--ink-2); }
+.tcols { overflow-x: auto; border-top: 1px solid var(--edge); }
+.tcols table { font-size: 12.5px; }
+.tcols td { padding: 6px 12px; }
+.tcols td:first-child { font-family: var(--mono); white-space: nowrap; }
+.tcols td:nth-child(2) { font-family: var(--mono); color: var(--info-fg); white-space: nowrap; }
+.tcols td:nth-child(3) { white-space: nowrap; }
+.tnote { padding: 8px 14px 12px; font-size: 12.5px; color: var(--ink-3); border-top: 1px dashed var(--edge); }
+.std { font-family: var(--mono); font-size: 12px; background: var(--surface-2); border: 1px dashed var(--edge-strong); border-radius: var(--r-md); padding: 10px 12px; color: var(--ink-2); }
+.k-pk { color: var(--brand); font-weight: 600; }
+.k-fk { color: var(--lav-fg); }
+.k-nn { color: var(--ink-3); }
+
+/* Phases */
+.phases { display: flex; flex-direction: column; gap: 12px; }
+.phase { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-lg); padding: 16px 18px; }
+@media (min-width: 900px) { .phase { grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr); gap: 20px; } }
+.phase .ph-id { display: flex; flex-direction: column; gap: 6px; }
+.phase .ph-id b { font-family: var(--mono); font-size: 12px; color: var(--brand); }
+.phase .ph-id strong { font-size: 1.02rem; line-height: 1.3; }
+.phase ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); }
+.phase li { margin-bottom: 3px; }
+.phase .done { font-size: 14px; color: var(--ink-2); }
+.phase .done b { color: var(--ok-fg); display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+
+/* ---------- UI mockups (the app's own look) ---------- */
+.mock { background: var(--surface); border: 1px solid var(--edge-strong); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(36,31,26,.04), 0 8px 24px -12px rgba(36,31,26,.12); min-width: 0; }
+.mock-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 14px; background: var(--surface-2); border-bottom: 1px solid var(--edge); }
+.mock-bar .route { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); background: var(--surface); border: 1px solid var(--edge); border-radius: 999px; padding: 2px 10px; }
+.mock-bar .mt { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.mock-body { padding: 16px; font-size: 13px; line-height: 1.45; overflow-x: auto; }
+.mock-wide { min-width: 860px; }
+.mock-mid { min-width: 640px; }
+.app-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.crumb { font-size: 11.5px; color: var(--ink-3); }
+.app-h { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn { font: inherit; font-size: 12.5px; font-weight: 600; border: 1px solid var(--edge-strong); background: var(--surface); color: var(--ink); border-radius: var(--r-md); padding: 6px 10px; cursor: default; white-space: nowrap; }
+.btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--ink-2); }
+.btn.danger { color: var(--bad-fg); }
+.seg { display: inline-flex; border: 1px solid var(--edge-strong); border-radius: var(--r-md); overflow: hidden; font-size: 12px; }
+.seg span { padding: 5px 10px; color: var(--ink-2); }
+.seg span.on { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.lanes { display: grid; grid-template-columns: repeat(4, minmax(200px, 1fr)); gap: 10px; }
+.lane { background: var(--surface-2); border: 1px solid var(--edge); border-radius: var(--r-lg); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.lane-h { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.lane-h b { font-size: 13px; }
+.lane-sub { font-size: 11.5px; color: var(--ink-3); }
+.gate-chip { font-size: 11.5px; border: 1px dashed var(--edge-strong); border-radius: var(--r-md); padding: 6px 8px; background: var(--surface); color: var(--ink-2); }
+.gate-chip b { color: var(--ink); font-weight: 600; }
+.stepc { background: var(--surface); border: 1px solid var(--edge); border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 5px; }
+.stepc.err { border-color: var(--bad); box-shadow: 0 0 0 2px var(--bad-soft); }
+.stepc.sel { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft); }
+.stepc .t { font-weight: 600; font-size: 12.5px; }
+.stepc .d { font-size: 11.5px; color: var(--ink-3); }
+.kind { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.add { font-size: 12px; color: var(--ink-3); border: 1px dashed var(--edge-strong); border-radius: 10px; padding: 7px; text-align: center; }
+.sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--edge); border-radius: var(--r-lg); overflow: hidden; }
+.sheet-h { padding: 12px 14px; border-bottom: 1px solid var(--edge); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tabs-line { display: flex; gap: 2px; border-bottom: 1px solid var(--edge); padding: 0 10px; overflow-x: auto; }
+.tabs-line span { padding: 8px 10px; font-size: 12.5px; color: var(--ink-3); border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs-line span.on { color: var(--ink); border-color: var(--brand); font-weight: 600; }
+.sheet-b { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.fld { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fld label, .lbl { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
+.inp { border: 1px solid var(--edge-strong); border-radius: var(--r-md); padding: 6px 9px; background: var(--surface); font-size: 12.5px; min-height: 30px; display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+.inp.sel::after { content: "▾"; color: var(--ink-3); font-size: 10px; }
+.inp.ro { background: var(--surface-2); color: var(--ink-2); }
+.f2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.f3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mini-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.mini-table th { font-size: 10.5px; padding: 6px 8px; background: var(--surface-2); }
+.mini-table td { padding: 7px 8px; border-bottom: 1px solid var(--edge); vertical-align: middle; }
+.cond { border: 1px solid var(--edge); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
+.cond.nest { background: var(--surface-2); margin-left: 18px; }
+.cond-h { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); flex-wrap: wrap; }
+.rule { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, 1.2fr) 22px; gap: 6px; align-items: center; }
+.x { color: var(--ink-3); text-align: center; }
+.split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: 14px; }
+.list { border: 1px solid var(--edge); border-radius: var(--r-lg); overflow: hidden; }
+.li { padding: 8px 10px; border-bottom: 1px solid var(--edge); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.li:last-child { border-bottom: 0; }
+.li.on { background: var(--brand-soft); }
+.li small { color: var(--ink-3); font-size: 11px; display: block; }
+.grp { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); padding: 6px 10px; background: var(--surface-2); border-bottom: 1px solid var(--edge); font-weight: 600; }
+.matrix td.cell { text-align: center; }
+.acc { display: inline-block; min-width: 46px; font-size: 11px; font-weight: 600; padding: 3px 6px; border-radius: 6px; }
+.a-edit { background: var(--ok-soft); color: var(--ok-fg); }
+.a-view { background: var(--surface-3); color: var(--ink-2); }
+.a-mask { background: var(--warn-soft); color: var(--warn-fg); }
+.a-hidden { background: var(--bad-soft); color: var(--bad-fg); }
+.a-inh { outline: 1px dashed var(--edge-strong); outline-offset: -1px; background: transparent; color: var(--ink-3); }
+.why { font-size: 11px; color: var(--brand); background: var(--brand-soft); border-radius: 999px; padding: 2px 7px; white-space: nowrap; }
+.card-m { border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--surface); }
+.card-m .ch { padding: 10px 12px; border-bottom: 1px solid var(--edge); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.card-m .ch b { font-size: 13px; }
+.card-m .cb { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.wtn { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 10px; align-items: start; border: 1px solid var(--edge); border-radius: 10px; padding: 10px; background: var(--surface); }
+.wtn > span:first-child { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--brand); padding-top: 2px; }
+.token { font-family: var(--mono); font-size: 11px; background: var(--lav-soft); color: var(--lav-fg); border-radius: 4px; padding: 1px 5px; }
+.email-prev { border: 1px solid var(--edge); border-radius: var(--r-lg); background: var(--surface); padding: 12px 14px; font-size: 12.5px; }
+.email-prev .eh { border-bottom: 1px solid var(--edge); padding-bottom: 8px; margin-bottom: 8px; color: var(--ink-2); }
+.task { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 9px 12px; border-top: 1px solid var(--edge); }
+.task:first-child { border-top: 0; }
+.task.next { background: #f5f7fe; }
+.glyph { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+.g-done { background: var(--ok-soft); color: var(--ok-fg); }
+.g-next { background: var(--brand-soft); color: var(--brand); box-shadow: 0 0 0 2px var(--brand); }
+.g-todo { background: var(--surface-3); color: var(--ink-3); }
+.met { color: var(--ok-fg); font-weight: 700; }
+.unmet { color: var(--bad-fg); font-weight: 700; }
+.stagebar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.stagebar span { font-size: 11px; padding: 6px 6px; border-radius: 6px; background: var(--surface-2); color: var(--ink-3); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stagebar span.done { background: var(--sky-soft); color: var(--sky-fg); }
+.stagebar span.cur { background: var(--brand); color: #fff; font-weight: 600; }
+.kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; }
+.kv div small { display: block; font-size: 11px; color: var(--ink-3); }
+.kv div b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.diffline { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--edge); font-size: 12.5px; }
+.diffline:last-child { border-bottom: 0; }
+.plus { color: var(--ok-fg); font-weight: 700; font-family: var(--mono); }
+.minus { color: var(--bad-fg); font-weight: 700; font-family: var(--mono); }
+.tilde { color: var(--warn-fg); font-weight: 700; font-family: var(--mono); }
+.showcase { display: flex; flex-direction: column; gap: 30px; }
+.shot { display: flex; flex-direction: column; gap: 10px; }
+.shot-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.shot-h h3 { margin: 0; }
+.shot-desc { color: var(--ink-2); font-size: 14.5px; max-width: 86ch; margin: 0; }
+.writes { font-size: 12.5px; color: var(--ink-3); }
+.writes code { font-size: 11.5px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: var(--ink-3); }
+hr.soft { border: 0; border-top: 1px solid var(--edge); margin: 8px 0; }
+footer { color: var(--ink-3); font-size: 13px; border-top: 1px solid var(--edge); padding-top: 18px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="toc" aria-label="Contents">
+    <div class="toc-inner">
+      <div class="toc-label">Contents</div>
+      <a href="#summary"><span class="n">01</span>Summary</a>
+      <a href="#today"><span class="n">02</span>Where we are</a>
+      <a href="#model"><span class="n">03</span>The model</a>
+      <a href="#configurable"><span class="n">04</span>What becomes data</a>
+      <a href="#permutations"><span class="n">05</span>Every permutation</a>
+      <a href="#language"><span class="n">06</span>Conditions &amp; formulas</a>
+      <a href="#database"><span class="n">07</span>Database design</a>
+      <a href="#engine"><span class="n">08</span>How it runs</a>
+      <a href="#api"><span class="n">09</span>API</a>
+      <a href="#security"><span class="n">10</span>Permissions</a>
+      <a href="#publishing"><span class="n">11</span>Publish &amp; versions</a>
+      <a href="#showcase"><span class="n">12</span>UI showcase</a>
+      <a href="#build"><span class="n">13</span>Build plan</a>
+      <a href="#migration"><span class="n">14</span>Getting there</a>
+      <a href="#decisions"><span class="n">15</span>Decisions needed</a>
+      <a href="#glossary"><span class="n">16</span>Glossary</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- HERO -->
+    <header class="hero">
+      <div class="meta-row">
+        <span class="badge b-brand">Monacle OS · Backend plan</span>
+        <span class="badge b-warn">Draft for review</span>
+        <span class="badge">7 Oct 2026</span>
+        <span class="badge">monacle-os-backend · monacle-os-frontend</span>
+      </div>
+      <h1>One workflow runs <em>the whole loan</em></h1>
+      <p class="lead">This plan moves the loan process out of code and into data. An administrator defines it once and publishes it as a version, and the backend runs it. That covers stages, statuses, steps, forms, fields, tabs, documents, conditions, calculations, emails and who may do what. Every loan follows the version it started on. Changing the process becomes a publish, not a deploy.</p>
+      <div class="strip" role="list" aria-label="What moves from code into data">
+        <div role="listitem"><b>6</b><span>stages, 24 statuses</span></div>
+        <div role="listitem"><b>22 + 75</b><span>engine steps + workbook tasks</span></div>
+        <div role="listitem"><b>11 + 143</b><span>engine fields + workbook fields</span></div>
+        <div role="listitem"><b>30</b><span>needs-list items in one template</span></div>
+        <div role="listitem"><b>13</b><span>backend stage enum values</span></div>
+        <div role="listitem"><b>0</b><span>of it in the database today</span></div>
+      </div>
+    </header>
+
+    <!-- 01 SUMMARY -->
+    <section id="summary">
+      <span class="sec-num">01</span>
+      <h2>Summary</h2>
+      <p class="sub">What we build, in six decisions. Each one is argued in the sections below.</p>
+      <div class="decisions">
+        <div class="decision"><div><b>One published workflow drives every loan, whatever its profile.</b><span>Loan program, transaction type, property, state, broker and guarantor count are <em>fields</em>. Conditions on those fields switch steps, fields, documents, gate limits and templates on and off. We do not keep a separate workflow per product, which would duplicate everything that is shared.</span></div></div>
+        <div class="decision"><div><b>Versions are sealed, and loans pin the version they started on.</b><span>Every configuration row carries <code>version_id</code>, and composite foreign keys make the database refuse cross-version references. A published version can never be edited; a change is a new draft. In-flight loans keep their version until an explicit migration moves them.</span></div></div>
+        <div class="decision"><div><b>We author in normalised tables and run from a compiled snapshot.</b><span>The builder writes about 40 small <code>wf_*</code> tables, so references are real foreign keys and "where is this used?" is a query. Publishing validates, then compiles the version into one immutable JSON document plus a materialised access table. Runtime reads only that, cached by version id.</span></div></div>
+        <div class="decision"><div><b>One condition language and one formula language, everywhere.</b><span>Step visibility, field visibility, gates, needs-list rules, automation filters, access rules and template sections all use the same JSON condition tree. Computed fields use one safe formula tree. Admins compose from fixed registries (operators, facts, functions, triggers, actions, widgets) and never write code, so the validator can always explain what is wrong before publish.</span></div></div>
+        <div class="decision"><div><b>The engine is one shared TypeScript package used by both ends.</b><span>The pure engine already in <code>monacle-os-frontend/src/lib/workflow</code> becomes <code>@monacle/workflow-engine</code>. The backend uses it to validate, compile and run, with authority. The frontend uses it to preview, simulate and give instant feedback. Both get the same answer for the same version.</span></div></div>
+        <div class="decision"><div><b>The two frontend models merge into one.</b><span>Today the admin-defined engine (22 steps, 11 fields) runs beside the hard-coded workbook (75 tasks, 143 fields, tabs and sections). Seed version 1 imports both into the new tables. After that, the workbook constants and the backend's fixed <code>loan_stage</code> enum are deleted.</span></div></div>
+      </div>
+    </section>
+
+    <!-- 02 TODAY -->
+    <section id="today">
+      <span class="sec-num">02</span>
+      <h2>Where we are today</h2>
+      <p class="sub">Three things exist, and none of them is in the database. The plan joins them into one model the backend owns.</p>
+      <div class="grid-3">
+        <div class="panel">
+          <h4><span class="badge b-sky">Frontend</span> Admin workflow engine</h4>
+          <p>Merged from PR #2. Stages, statuses, steps, gates, automations, fields, forms, field access and email templates live in one <code>WorkflowDefinition</code> JSON document.</p>
+          <ul>
+            <li>It is served by the <b>mock</b> backend (<code>/workflows</code>, <code>/team</code>, loan step and advance routes).</li>
+            <li>Its pure engine (<code>plan</code>, <code>gates</code>, <code>flow</code>, <code>access</code>, <code>validate</code>, <code>ops</code>) is worth keeping as-is.</li>
+            <li>Gaps: no server-side access checks, notices and prompts are never persisted, and new loans are never pinned to a version.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4><span class="badge b-peach">Frontend</span> Workbook (loan form)</h4>
+          <p>The Excel workbook as code, in <code>src/config/loan-form/*</code>: 143 fields, 22 sections across 5 tabs, 75 tasks with outcomes and automatic status changes, 9 form roles.</p>
+          <ul>
+            <li>It has a separate access model: <code>hidden · read · edit · locked · upcoming · system</code>.</li>
+            <li>It has repeating groups (appraisers, title, escrow, insurance, legal) and estimated/final field pairs.</li>
+            <li>The client sends <code>asRole</code> and <code>stage</code>, and the mock trusts them.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4><span class="badge b-lav">Backend</span> Loans module</h4>
+          <p>Bun, Hono, Drizzle, Postgres and Cerbos, with an outbox to SQS. A sound platform with a different, fixed loan model.</p>
+          <ul>
+            <li><code>loan_stage</code> is a pg enum (lead … expired). Stage names are repeated in CHECK constraints, the <code>loan_enforce_stage_rules</code> trigger, the Cerbos policies and TypeScript.</li>
+            <li>Side effects are a hard-coded <code>switch</code>, and email templates are code.</li>
+            <li>There are no workflow, field, form or template tables, and nothing reads <code>workflow.manage</code> yet.</li>
+          </ul>
+        </div>
+      </div>
+      <h3>What the earlier design already settled</h3>
+      <div class="prose">
+        <p>The design in <code>monocle-os-docs</code> (<code>14-dynamic-workflow.html</code>, <code>17-workflow-builder-plan.md</code>, <code>08-database.md</code>) set the rules this plan keeps:</p>
+        <ul>
+          <li>a published version is a sealed unit;</li>
+          <li>publishing is a gate, not a save;</li>
+          <li>the access resolver is the hot path;</li>
+          <li>one condition language;</li>
+          <li>no scripting language.</li>
+        </ul>
+        <p>That design had 101 tables. This plan needs 63 new tables, plus changes to <code>loans</code>, fitted to the backend that now exists and to the engine the frontend already runs. It keeps the earlier design's names wherever they still fit.</p>
+      </div>
+    </section>
+
+    <!-- 03 MODEL -->
+    <section id="model">
+      <span class="sec-num">03</span>
+      <h2>The model, in one picture</h2>
+      <p class="sub">The upper half is written by an administrator before a loan exists. The lower half is written as loans move. Every row in the lower half points at the version of the upper half it was written under.</p>
+      <div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  subgraph CFG["Configuration (admin-defined, versioned)"]
+    direction LR
+    DEF["Workflow definition"] --> VER["Version (draft, then published and sealed)"]
+    VER --> P["Process<br/>stages · statuses · transitions<br/>steps · outcomes · gates"]
+    VER --> D["Data<br/>fields · option sets · collections<br/>formulas · parameters"]
+    VER --> L["Layout<br/>tabs · blocks · sections<br/>forms · columns"]
+    VER --> A["Access<br/>roles · role × stage × field<br/>action grants"]
+    VER --> R["Documents and communications<br/>requirement types and rules<br/>templates · milestones"]
+    VER --> AU["Automations<br/>when · if · then"]
+  end
+  VER -- "publish: validate, then compile" --> SNAP[("Compiled snapshot<br/>+ effective access")]
+  subgraph RUN["Runtime (per loan)"]
+    direction LR
+    LOAN["Loan<br/>pinned to version"] --> VAL["Field values<br/>and collection items"]
+    LOAN --> ST["Step states<br/>and transitions"]
+    LOAN --> REQ["Requirements<br/>and documents"]
+    LOAN --> MSG["Prompts, messages<br/>and timers"]
+  end
+  SNAP -- "engine reads" --> LOAN
+</pre>
+      </div>
+      <h3>Seven ideas to hold</h3>
+      <div class="grid-2">
+        <div class="panel"><h4>Definition and version</h4><p>A <b>definition</b> is "Bridge lending". A <b>version</b> is one numbered state of it. There is at most one draft at a time; published versions are immutable, and old ones stay while loans use them.</p></div>
+        <div class="panel"><h4>Stage, status and overlay</h4><p>A <b>stage</b> is a phase owned by a role. A <b>status</b> is the position inside it, ranked for progress. An <b>overlay</b> such as On-Hold sits alongside any stage without replacing it.</p></div>
+        <div class="panel"><h4>Step and outcome</h4><p>A <b>step</b> is work inside a stage: a task, form, review, decision, upload, signature, email or event. It is done when its condition holds or a person marks it. An <b>outcome</b> such as Approved or Update requested can set a status or take a transition.</p></div>
+        <div class="panel"><h4>Gate</h4><p>A <b>gate</b> is the list of conditions that must hold before a loan may enter a stage. Each condition says who is responsible and whether it blocks or only warns, and can allow an audited override.</p></div>
+        <div class="panel"><h4>Field, collection and section</h4><p>A <b>field</b> is one fact about the loan, with a type, validation, the stage it opens at, the stage it locks at, an optional formula and a mask. A <b>collection</b> is a repeating group, such as guarantors or appraisers. A <b>section</b> places fields on screen.</p></div>
+        <div class="panel"><h4>Tab and block</h4><p>The loan record's <b>tabs</b> are configuration. Each tab is an ordered list of <b>blocks</b>: a section of fields, or a built-in widget such as the task list, gate panel, needs list or milestones.</p></div>
+        <div class="panel"><h4>Requirement and template</h4><p>A <b>requirement type</b> is something we can ask for. <b>Rules</b> put it on a loan's needs list, with a reason. A <b>template</b> is an email or generated document with <code>{{tokens}}</code>.</p></div>
+        <div class="panel"><h4>Automation</h4><p><b>When</b> something happens (stage entered, outcome recorded, field changed, document received, timer elapsed), <b>if</b> a condition holds, <b>then</b> run actions chosen from a registry.</p></div>
+      </div>
+    </section>
+
+    <!-- 04 CONFIGURABLE -->
+    <section id="configurable">
+      <span class="sec-num">04</span>
+      <h2>What becomes data</h2>
+      <p class="sub">Every area the request names, and what an administrator controls in each. The last column is the code or mock it replaces.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Area</th><th>The admin defines</th><th>Example from Spreo's process</th><th>Replaces</th></tr></thead>
+          <tbody>
+            <tr><td><b>Workflow</b></td><td>Stages (order, owner, tone, icon, SLA), statuses (rank, labels for staff and client), transitions (advance, rewind, branch, exit) and overlays</td><td>Internal Review → "Update requested" rewinds to Processing; On-Hold keeps the stage</td><td class="muted"><code>loan_stage</code> enum, <code>loan_stage_transitions</code>, seed stages</td></tr>
+            <tr><td><b>Steps and tasks</b></td><td>Kind, owner role, "done when", "only when", outcomes, due rule, channel, recipients, timestamp field, repeat per guarantor</td><td>"Send LOI package" (email + DocuSign, credit) stamps <code>ts_loi_sent</code></td><td class="muted">75 <code>WORKFLOW_TASKS</code> + 22 engine steps</td></tr>
+            <tr><td><b>Gates</b></td><td>Entry conditions per stage, the responsible role, block or warn, and who may override</td><td>Into Investor Review: needs settled, internal findings cleared, LTV ≤ 75%, DSCR ≥ 1.25</td><td class="muted"><code>assertTransitionGates</code>, trigger <code>LC004</code></td></tr>
+            <tr><td><b>Fields</b></td><td>Type, storage, validation, required-when, show-when, opens/locks at stage, estimate–final pair, mask, PII flag, formula</td><td><code>est_arv</code> locks at Pre-Processing; <code>arv</code> is entered in Processing</td><td class="muted">143 <code>FORM_FIELDS</code>, 11 engine fields</td></tr>
+            <tr><td><b>Calculations</b></td><td>Computed fields (a formula over other fields) and named parameters whose value can vary by condition</td><td>LTC = loan amount ÷ (purchase price + budget); LTV max 0.75</td><td class="muted"><code>loan-metrics.ts</code>, <code>POLICY_LIMITS</code></td></tr>
+            <tr><td><b>Forms</b></td><td>Forms made of sections (fields, comparison, repeating group, milestones, checklist) attached to steps</td><td>"Credit memo" form on the internal decision step</td><td class="muted"><code>WorkflowForm</code>, section dialogs</td></tr>
+            <tr><td><b>Tabs and layout</b></td><td>Loan-record tabs, their blocks (sections and built-in widgets), header fields and pipeline columns</td><td>A new "Construction" tab shown only when the program is Ground-up</td><td class="muted"><code>RECORD_TABS</code>, <code>SECTIONS</code></td></tr>
+            <tr><td><b>Access</b></td><td>Role × stage defaults, overrides by field, section, tab or collection, and action grants</td><td>Loan officers never see <code>buy_rate</code>; SSN is masked for Closing</td><td class="muted"><code>fieldAccess()</code>, <code>FieldAccessRules</code>, UI-only checks</td></tr>
+            <tr><td><b>Documents</b></td><td>Requirement types (per loan or per guarantor, borrower-facing, validity, review roles, e-signature) and the rules that add them</td><td>A PSA only for purchases; an ID per guarantor</td><td class="muted"><code>NEEDS_TEMPLATE</code> (30 items)</td></tr>
+            <tr><td><b>Conditions</b></td><td>Saved, named, reusable conditions used everywhere</td><td>"Is construction" = program in Ground-up or Renovation</td><td class="muted">ad-hoc <code>showWhen</code>, <code>showIf</code>, <code>if</code></td></tr>
+            <tr><td><b>Automations</b></td><td>Trigger + condition + ordered actions</td><td>When LOI signed → stamp, add requirements, prompt the needs-list email</td><td class="muted"><code>statusAfterTask</code>, <code>#enqueueSideEffects</code></td></tr>
+            <tr><td><b>Communications</b></td><td>Email and document templates, recipients, sender rules, prompt or automatic send</td><td>"Needs list to the sponsor", LOI, kick-off email</td><td class="muted">mailto prompts, <code>EMAIL_TEMPLATES</code></td></tr>
+            <tr><td><b>Milestones</b></td><td>Target dates from anchors and offsets, the source of the actual date, warning days</td><td>Target appraisal = LOI signed + 12 days</td><td class="muted"><code>DEFAULT_TIMELINE_RULES</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout" style="margin-top:16px">
+        <p><b>The boundary that never moves:</b> configuration is rows, and the things that <em>render</em> or <em>execute</em> configuration are code. These are code registries, and adding to one is a code change plus a validator update:</p>
+        <ul style="margin:6px 0 0; padding-left:18px">
+          <li>field types</li>
+          <li>condition operators</li>
+          <li>facts</li>
+          <li>formula functions</li>
+          <li>trigger types</li>
+          <li>action types</li>
+          <li>step kinds</li>
+          <li>widgets</li>
+        </ul>
+        <p>Everything else is an insert.</p>
+      </div>
+    </section>
+
+    <!-- 05 PERMUTATIONS -->
+    <section id="permutations">
+      <span class="sec-num">05</span>
+      <h2>One workflow, every permutation</h2>
+      <p class="sub">The loan's profile is a handful of fields marked as dimensions. Conditions on those dimensions shape the one workflow for each loan, so we never maintain one workflow per combination.</p>
+      <div class="prose">
+        <p>Five dimensions with 4 × 3 × 2 × 2 × 3 values already make 144 combinations. Separate workflows per combination would duplicate 95% of their content and drift apart. Instead, every configurable thing can carry a condition, and the engine resolves the workflow for each loan at read time.</p>
+      </div>
+      <div class="tbl-wrap" style="margin-bottom:16px">
+        <table>
+          <thead><tr><th>Dimension field</th><th>Values</th><th>What it can switch</th></tr></thead>
+          <tbody>
+            <tr><td class="k">loan_type</td><td>dscr · bridge · renovation · guc</td><td>construction steps, budget fields, gate limits (parameter variants), LOI paragraphs</td></tr>
+            <tr><td class="k">transaction_type</td><td>purchase · cash_out_refi · no_cash_out_refi</td><td>purchase price vs refinance history fields, PSA or payoff requirements, VOM/payoff steps</td></tr>
+            <tr><td class="k">broker</td><td>yes · no</td><td>broker section (8 fields), broker-fee steps, broker agreement requirement</td></tr>
+            <tr><td class="k">property_state</td><td>US states</td><td>legal kick-off step, attorney engagement requirement, template wording</td></tr>
+            <tr><td class="k">capital_source</td><td>fortress · scif</td><td>investor-review recipients, Final Approval sender, partner-specific requirements</td></tr>
+            <tr><td class="k">guarantors (collection)</td><td>1…n</td><td>per-guarantor steps, requirements and signatures (the earlier design calls this fan-out)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Worked example: the same published version, two loans</h3>
+      <p class="caption" style="margin-top:-4px; margin-bottom:10px">An illustration of the mechanism. The specific rules are examples, not confirmed business rules; the real ones come from the workbook and Spreo.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:18%">Resolves to</th><th>Loan A · Ground-up · Purchase · Broker · 2 guarantors · NY</th><th>Loan B · Bridge · Cash-out refi · No broker · 1 guarantor · TX</th><th style="width:22%">Mechanism</th></tr></thead>
+          <tbody>
+            <tr><td><b>Steps in Pre-Processing</b></td><td>Order construction review · Legal kick-off · Confirm broker fee · Send guarantor documents ×2</td><td>Request payoff · Request VOM · Send guarantor documents ×1</td><td class="muted"><code>wf_steps.show_if</code>, <code>per_collection_id</code></td></tr>
+            <tr><td><b>Fields on the Project tab</b></td><td>Est./final purchase price, budget, ARV, units and area</td><td>Purchased price, purchased date, portfolio refi</td><td class="muted"><code>wf_fields.show_when</code></td></tr>
+            <tr><td><b>Needs list</b></td><td>PSA · construction budget · plans · scope · broker agreement · attorney engagement · ID ×2 · credit authorisation ×2</td><td>Payoff letter · mortgage statement · lease · ID ×1 · credit authorisation ×1</td><td class="muted"><code>wf_requirement_rules</code> (each item records which rule added it)</td></tr>
+            <tr><td><b>Gate into Investor Review</b></td><td>LTV ≤ <b>0.70</b> (Ground-up variant) · LTC ≤ 0.85 · findings cleared</td><td>LTV ≤ <b>0.75</b> · DSCR ≥ 1.25 · findings cleared</td><td class="muted"><code>wf_parameter_values</code> (first matching row wins)</td></tr>
+            <tr><td><b>Tabs</b></td><td>…, Project, <b>Construction</b>, Loan, …</td><td>…, Project, Loan, …</td><td class="muted"><code>wf_tabs.show_if</code></td></tr>
+            <tr><td><b>LOI template</b></td><td>Includes the holdback and draw paragraph</td><td>Omits it</td><td class="muted">conditional template block <code>{{#if is_construction}}</code></td></tr>
+            <tr><td><b>Access</b></td><td colspan="2">Identical for both. Access depends on role × stage (plus any conditional access rules), not on the product.</td><td class="muted"><code>wf_effective_access</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout" style="margin-top:16px"><p><b>When a second workflow is warranted:</b> only when the journey itself differs, with different stages in a different order, for example a servicing or loan-sale process. The schema already supports several <code>workflow_definitions</code>. A selector that picks one at intake is a later, small addition and is not needed for Spreo's bridge book.</p></div>
+    </section>
+
+    <!-- 06 LANGUAGE -->
+    <section id="language">
+      <span class="sec-num">06</span>
+      <h2>The condition and formula languages</h2>
+      <p class="sub">Both are JSON trees stored in <code>jsonb</code>, validated with zod on write and type-checked against the version's fields on publish. They are never <code>eval</code>'d.</p>
+      <div class="grid-2">
+        <div style="min-width:0">
+          <h4 style="margin-bottom:8px">A condition</h4>
+<pre class="code"><span class="c">// "Purchase, and either over $2M or construction,
+//  and at least one guarantor under 680 FICO"</span>
+{ <span class="s">"all"</span>: [
+  { <span class="s">"field"</span>: <span class="s">"transaction_type"</span>, <span class="s">"op"</span>: <span class="s">"in"</span>, <span class="s">"value"</span>: [<span class="s">"purchase"</span>] },
+  { <span class="s">"any"</span>: [
+    { <span class="s">"fact"</span>: <span class="s">"loan.amount"</span>, <span class="s">"op"</span>: <span class="s">"gt"</span>, <span class="s">"value"</span>: 2000000 },
+    { <span class="s">"ref"</span>: <span class="s">"is_construction"</span> }
+  ]},
+  { <span class="s">"count"</span>: { <span class="s">"collection"</span>: <span class="s">"guarantors"</span>,
+      <span class="s">"where"</span>: { <span class="s">"field"</span>: <span class="s">"middle_fico"</span>, <span class="s">"op"</span>: <span class="s">"lt"</span>, <span class="s">"value"</span>: 680 } },
+    <span class="s">"op"</span>: <span class="s">"gte"</span>, <span class="s">"value"</span>: 1 },
+  { <span class="s">"not"</span>: { <span class="s">"fact"</span>: <span class="s">"loan.on_hold"</span>, <span class="s">"op"</span>: <span class="s">"eq"</span>, <span class="s">"value"</span>: true } }
+]}</pre>
+        </div>
+        <div style="min-width:0">
+          <h4 style="margin-bottom:8px">A computed field, and a parameter with variants</h4>
+<pre class="code"><span class="c">// wf_fields.formula for "ltc" (storage = computed)
+// authored as text, stored as a tree:</span>
+<span class="s">requested_loan_amount / (final(purchase_price) + final(budget))</span>
+
+{ <span class="s">"op"</span>: <span class="s">"div"</span>, <span class="s">"args"</span>: [
+  { <span class="s">"field"</span>: <span class="s">"requested_loan_amount"</span> },
+  { <span class="s">"op"</span>: <span class="s">"add"</span>, <span class="s">"args"</span>: [
+    { <span class="s">"fn"</span>: <span class="s">"final"</span>, <span class="s">"args"</span>: [{ <span class="s">"field"</span>: <span class="s">"purchase_price"</span> }] },
+    { <span class="s">"fn"</span>: <span class="s">"final"</span>, <span class="s">"args"</span>: [{ <span class="s">"field"</span>: <span class="s">"budget"</span> }] } ]} ]}
+
+<span class="c">// wf_parameter_values for "ltv_max": first match wins</span>
+[ { <span class="s">"when"</span>: { <span class="s">"ref"</span>: <span class="s">"is_ground_up"</span> }, <span class="s">"value"</span>: 0.70 },
+  { <span class="s">"when"</span>: null,                     <span class="s">"value"</span>: 0.75 } ]</pre>
+        </div>
+      </div>
+      <h3>The registries</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Registry</th><th>Entries (initial)</th></tr></thead>
+          <tbody>
+            <tr><td><b>Operators</b></td><td><code>eq ne gt gte lt lte in not_in contains between is_empty is_not_empty before after within_days changed</code>. Each declares the field types it accepts, and publish rejects a mismatch such as <code>gt</code> on a select.</td></tr>
+            <tr><td><b>Facts</b></td><td><code>loan.stage loan.status loan.amount loan.days_in_status loan.days_in_stage loan.on_hold loan.created_at</code><br><code>needs.open(category?) needs.settled(category?) needs.state(requirement)</code><br><code>findings.open(review) step.done(key) step.outcome(key) status.reached(key)</code><br><code>collection.count(key) user.role today</code></td></tr>
+            <tr><td><b>Formula functions</b></td><td><code>add sub mul div round min max abs coalesce if final(estimate pair) pmt(rate, n, pv) add_days days_between sum(collection.field) count(collection) param(key)</code></td></tr>
+            <tr><td><b>Completion checks</b></td><td>The 13 checks in <code>completion.ts</code> (<code>needs_received</code>, <code>findings_cleared</code>, <code>ltv_max</code>, …) become facts and conditions, so "done when" and gates are ordinary conditions. Saved conditions keep their readable labels.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 07 DATABASE -->
+    <section id="database">
+      <span class="sec-num">07</span>
+      <h2>Database design</h2>
+      <p class="sub">Postgres 16, Drizzle and the backend's existing conventions: UUIDv7 ids, <code>timestamptz</code>, append-only history, money as <code>numeric(15,2)</code>, migrations checked by <code>db:check</code>. 63 new tables in seven areas, plus changes to <code>loans</code>, every column listed below.</p>
+
+      <h3>Six rules the schema enforces</h3>
+      <div class="grid-2">
+        <div class="panel"><h4>1 · Sealed by foreign keys</h4><p>Every <code>wf_*</code> table has <code>UNIQUE (id, version_id)</code>, and children reference <code>(parent_id, version_id)</code>, so a row cannot point into another version. This is enforced by the database, not by application code.</p></div>
+        <div class="panel"><h4>2 · Published rows are frozen</h4><p>A trigger, <code>wf_forbid_published_mutation()</code>, on every <code>wf_*</code> table refuses UPDATE and DELETE unless the row's version is a draft (SQLSTATE <code>LC020</code> → 409).</p></div>
+        <div class="panel"><h4>3 · Stable keys across versions</h4><p>The <code>id</code> changes when a draft is copied, but the <code>key</code> (<code>credit-memo</code>, <code>ltv_max</code>) does not. Loans, history, migrations and diffs refer to keys.</p></div>
+        <div class="panel"><h4>4 · Publish is a checked state</h4><p><code>workflow_versions</code> may only be <code>published</code> with <code>compiled</code>, <code>compiled_hash</code>, <code>published_by</code>, <code>published_at</code> and a passing <code>last_validation_id</code>. A partial unique index allows only one draft per definition.</p></div>
+        <div class="panel"><h4>5 · Fast runtime reads</h4><p>Runtime reads <code>workflow_versions.compiled</code> (cached in process by version id, which never goes stale) and <code>wf_effective_access</code> (about 9k rows per version). Reads never join across the authoring tables.</p></div>
+        <div class="panel"><h4>6 · History is append-only</h4><p><code>loan_transitions</code>, <code>loan_step_events</code>, <code>loan_field_history</code>, <code>loan_requirement_events</code> and <code>workflow_change_log</code> reuse the existing <code>forbid_mutation()</code> trigger (<code>LC010</code>) and REVOKE grants.</p></div>
+      </div>
+
+      <h3>How the areas connect</h3>
+      <div class="grid-2">
+        <div class="diagram">
+<pre class="mermaid">
+erDiagram
+  workflow_definitions ||--o{ workflow_versions : has
+  workflow_versions ||--o{ workflow_validations : "checked by"
+  workflow_validations ||--o{ workflow_validation_findings : lists
+  workflow_versions ||--o{ wf_stages : seals
+  wf_stages ||--o{ wf_statuses : has
+  wf_stages ||--o{ wf_steps : holds
+  wf_steps ||--o{ wf_step_outcomes : "ends with"
+  wf_stages ||--o| wf_gates : "entry gate"
+  wf_gates ||--o{ wf_gate_conditions : checks
+  wf_stages ||--o{ wf_transitions : from
+  wf_roles ||--o{ wf_steps : owns
+  wf_automations ||--o{ wf_automation_actions : then
+  wf_steps }o--o| wf_forms : "fills"
+  wf_steps }o--o| wf_templates : "sends"
+</pre>
+        </div>
+        <div class="diagram">
+<pre class="mermaid">
+erDiagram
+  wf_fields }o--o| wf_option_sets : "options"
+  wf_option_sets ||--o{ wf_option_values : has
+  wf_fields }o--o| wf_collections : "belongs to"
+  wf_tabs ||--o{ wf_tab_blocks : "laid out as"
+  wf_tab_blocks }o--o| wf_sections : shows
+  wf_forms ||--o{ wf_form_sections : uses
+  wf_form_sections }o--|| wf_sections : places
+  wf_sections ||--o{ wf_section_items : contains
+  wf_section_items }o--o| wf_fields : field
+  wf_roles ||--o{ wf_access_rules : "granted"
+  wf_fields ||--o{ wf_access_rules : "target"
+  wf_requirement_types ||--o{ wf_requirement_rules : "added by"
+  wf_parameters ||--o{ wf_parameter_values : variants
+</pre>
+        </div>
+      </div>
+      <div class="diagram" style="margin-top:14px">
+<pre class="mermaid">
+erDiagram
+  workflow_versions ||--o{ loans : "pinned by"
+  loans ||--o{ loan_assignments : team
+  loans ||--o{ loan_field_values : values
+  loans ||--o{ loan_collection_items : "guarantors etc."
+  loan_collection_items ||--o{ loan_field_values : "item values"
+  loans ||--o{ loan_step_states : steps
+  loans ||--o{ loan_transitions : history
+  loan_transitions ||--o{ loan_gate_overrides : "passed with"
+  loans ||--o{ loan_requirements : "needs list"
+  loan_requirements ||--o{ loan_requirement_documents : "filled by"
+  documents ||--o{ loan_requirement_documents : file
+  loans ||--o{ loan_findings : findings
+  loans ||--o{ loan_prompts : prompts
+  loans ||--o{ loan_messages : messages
+  loans ||--o{ loan_timers : timers
+  loans ||--o{ loan_automation_runs : "automation log"
+</pre>
+      </div>
+
+      <h3>Every table</h3>
+      <div class="std" id="std-cols"><b>Standard config columns</b> (every <code>wf_*</code> table marked <span class="badge b-brand">std</span>): <br>id uuid PK (UUIDv7) · version_id uuid NN → workflow_versions · key text NN (stable across versions) · ordinal integer · created_at · updated_at · UNIQUE (version_id, key) · UNIQUE (id, version_id) · trigger wf_forbid_published_mutation</div>
+      <div class="schema-tools">
+        <input id="schema-filter" type="search" placeholder="Filter tables or columns, e.g. show_if, guarantor, version" aria-label="Filter tables or columns">
+        <span class="muted" id="schema-count" aria-live="polite"></span>
+        <button class="btn" id="schema-toggle" type="button">Collapse all</button>
+      </div>
+      <div id="schema"></div>
+      <noscript><p class="muted">The table list needs JavaScript to render.</p></noscript>
+    </section>
+
+    <!-- 08 ENGINE -->
+    <section id="engine">
+      <span class="sec-num">08</span>
+      <h2>How the engine runs</h2>
+      <p class="sub">Writes follow the backend's existing write path in <code>ARCHITECTURE.md</code> §3: lock, authorise, validate, write, audit, outbox. The engine sits between authorisation and the write and decides what changes.</p>
+      <h3>A write: completing the internal decision step</h3>
+      <div class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant UI as Loan record
+  participant API as Loans API (Hono)
+  participant ENG as Workflow engine
+  participant PDP as Cerbos
+  participant DB as Postgres
+  participant OB as Outbox to SQS
+  UI->>API: POST /loans/:id/steps/internal_decision/complete {outcome: approved, values, note}
+  API->>DB: tx.run · SELECT loan FOR UPDATE
+  API->>ENG: compiled(version 3) from in-process cache
+  API->>PDP: enforce(workflow_act: complete_step, grantedRoles)
+  PDP-->>API: allow (callId)
+  API->>ENG: completeStep(def, loan, step, outcome, values, actor)
+  ENG-->>API: patch + intents (status, transition, requirements, prompts, emails, timers)
+  API->>DB: values, step state, transition, field history, automation runs, audit
+  API->>OB: enqueue email.send / document.generate / notification (dedupe keys)
+  API->>DB: COMMIT
+  API-->>UI: 200 {view delta, prompts, notices}
+</pre>
+      </div>
+      <div class="grid-2" style="margin-top:14px">
+        <div class="panel">
+          <h4>Inside the transaction</h4>
+          <ul>
+            <li>The step must be in the loan's current stage, and the actor's workflow roles must hold the <code>complete_step</code> grant.</li>
+            <li>Every submitted value must resolve to <code>edit</code> for that role and stage, pass validation, and be open (not locked or upcoming).</li>
+            <li>Computed fields are recalculated in dependency order, and <code>field_changed</code> fires for every changed value, including human edits.</li>
+            <li>The outcome sets a status or takes a transition. Internal automation actions run here, and cascades stop at depth 10 with <code>loop_stopped</code> logged.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>After commit (outbox)</h4>
+          <ul>
+            <li>External actions (send email, generate document, DocuSign envelope, KYC screen, notify) become outbox jobs with dedupe key <code>{loanId}:{eventId}:{automationKey}:{n}</code>.</li>
+            <li><code>loan_automation_runs</code> has <code>UNIQUE (event_id, automation_key)</code>, so a replayed event is a no-op.</li>
+            <li>Timers go into <code>loan_timers</code>. A <code>workflow.timers_due</code> timer job (EventBridge, the existing <code>timers</code> queue) fires <code>timer_elapsed</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>A read: how a loan screen is built</h3>
+      <div class="prose">
+        <p><code>GET /loans/:id/view</code> returns a ready-to-render view model. Every decision is a lookup in the compiled version; there are no code branches per product.</p>
+        <ol>
+          <li>Load the loan row; take <code>workflow_version_id</code>, <code>stage_key</code> and <code>status_key</code>.</li>
+          <li>Get the compiled version from the process cache. It is immutable, so it is never invalidated.</li>
+          <li>Work out the viewer's workflow roles: their <code>loan_assignments</code> on this loan plus the roles bound to their platform roles.</li>
+          <li>Load field values and collection items, then compute computed fields.</li>
+          <li>Evaluate <code>show_if</code> for tabs, blocks, sections, items, steps and collections against the loan's values and facts.</li>
+          <li>Resolve access per field from <code>wf_effective_access</code>, then apply conditional rules.</li>
+          <li>Project the values. Hidden fields are <b>never serialised</b>; masked fields leave the server already masked; PII ciphertext never leaves.</li>
+          <li>Build the plan (tasks with next and owner) and the gate (met and unmet, with reasons), plus milestones and the open prompts for this viewer.</li>
+          <li>Ask Cerbos <code>permitted()</code> for the action buttons (<code>allowedActions</code>).</li>
+        </ol>
+      </div>
+      <div class="callout"><p><b>Cost:</b> about 200 fields × one map lookup, plus a few dozen condition evaluations, all in memory once values are loaded (two indexed queries). Pipeline lists never build view models. They read <code>loans.stage_key</code> and <code>status_key</code> and the typed shadow columns of dimension fields, through indexes.</p></div>
+    </section>
+
+    <!-- 09 API -->
+    <section id="api">
+      <span class="sec-num">09</span>
+      <h2>API</h2>
+      <p class="sub">Under <code>/api/v1</code>, with the backend's response envelope, zod validation and <code>Idempotency-Key</code> on writes. The admin side replaces the mock routes the frontend already calls.</p>
+      <h3>Admin: building and publishing (Cerbos resource <code>workflow</code>)</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Method</th><th>Path</th><th>What it does</th><th>Needs</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method m-get">GET</span></td><td class="k">/workflows</td><td>Definitions with live and draft version numbers</td><td><code>workflow.manage</code></td></tr>
+            <tr><td><span class="method m-get">GET</span></td><td class="k">/workflows/:id</td><td>Record: published versions (summary) and the draft</td><td><code>workflow.manage</code></td></tr>
+            <tr><td><span class="method m-get">GET</span></td><td class="k">/workflows/:id/versions/:n</td><td>The compiled document of a published version (any signed-in user; the loan screens need it)</td><td>signed in</td></tr>
+            <tr><td><span class="method m-get">GET</span></td><td class="k">/workflows/:id/draft</td><td>The draft assembled as a document, plus <code>lockVersion</code> and current issues</td><td><code>workflow.manage</code></td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td class="k">/workflows/:id/draft</td><td>Start a draft from the live version (copies every <code>wf_*</code> row and keeps keys)</td><td><code>workflow.manage</code></td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td class="k">/workflows/:id/draft/ops</td><td>Apply a batch of typed edits (<code>add_step</code>, <code>move_step</code>, <code>set_access</code> … as in <code>ops.ts</code>) atomically. Logs each op, returns the draft and issues, or 409 <code>STALE_DRAFT</code></td><td><code>workflow.manage</code></td></tr>
+            <tr><td><span class="method m-del">DELETE</span></td><td class="k">/workflows/:id/draft</td><td>Discard the draft</td><td><code>workflow.manage</code></td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td class="k">/workflows/:id/draft/validate</td><td>Run the full validator and store <code>workflow_validations</code></td><td><code>workflow.manage</code></td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td class="k">/workflows/:id/draft/simulate</td><td>Dry run with a profile, role, stage and event list. Returns the plan, gate, fields, needs list and automations fired. Writes nothing</td><td><code>workflow.manage</code></td></tr>
+            <tr><td><span class="method m-get">GET</span></td><td class="k">/workflows/:id/draft/diff?against=live</td><td>Changes grouped by area, by key</td><td><code>workflow.manage</code></td></tr>
+            <tr><td><span class="method m-get">GET</span></td><td class="k">/workflows/:id/where-used?type=field&amp;key=…</td><td>Everything that references a thing (from <code>wf_references</code>)</td><td><code>workflow.manage</code></td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td class="k">/workflows/:id/publish</td><td>Validate, compile, materialise access and seal. Returns <code>{version}</code>, or 422 <code>VALIDATION_ERROR</code> with full issue objects. MFA required</td><td><code>workflow.publish</code></td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td class="k">/workflows/:id/migrations</td><td>Plan moving in-flight loans between versions (dry run lists refusals), then run</td><td><code>workflow.publish</code></td></tr>
+            <tr><td><span class="method m-get">GET</span> <span class="method m-put">PUT</span></td><td class="k">/workflows/:id/role-bindings</td><td>Which platform roles act as which workflow roles</td><td><code>workflow.manage</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Runtime: working a loan (Cerbos resource <code>loan</code>, workflow actions)</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Method</th><th>Path</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method m-post">POST</span></td><td class="k">/loans</td><td>Intake: binds the latest published version, entry stage and status, initial requirements and assignments; fires <code>loan_created</code></td></tr>
+            <tr><td><span class="method m-get">GET</span></td><td class="k">/loans/:id/view</td><td>The resolved view model (see §08). <code>?tab=</code> limits it to one tab</td></tr>
+            <tr><td><span class="method m-patch">PATCH</span></td><td class="k">/loans/:id/values</td><td><code>{values, rowVersion}</code>: per-field access, validation, recompute, <code>field_changed</code> automations</td></tr>
+            <tr><td><span class="method m-post">POST</span> <span class="method m-patch">PATCH</span> <span class="method m-del">DELETE</span></td><td class="k">/loans/:id/collections/:key/items[/:itemId]</td><td>Guarantors, appraisers, properties: add, edit, remove, reorder, set primary</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td class="k">/loans/:id/steps/:stepKey/complete</td><td><code>{outcome?, values?, note?, data?, itemId?}</code>, returning <code>{view delta, prompts, notices}</code></td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td class="k">/loans/:id/steps/:stepKey/reopen</td><td>Within its stage, by a role that could have done it (<code>allow_reopen</code>)</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td class="k">/loans/:id/transitions</td><td><code>{transitionKey, note?, overrides?: [{conditionKey, reason}]}</code>. Returns 409 <code>TRANSITION_GATE_NOT_MET</code> with each unmet condition</td></tr>
+            <tr><td><span class="method m-patch">PATCH</span></td><td class="k">/loans/:id/status</td><td><code>{statusKey}</code> within the current stage</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td class="k">/loans/:id/overlays/:key</td><td>Place on hold, withdraw, decline; <code>DELETE</code> to resume</td></tr>
+            <tr><td><span class="method m-get">GET</span> <span class="method m-post">POST</span> <span class="method m-patch">PATCH</span></td><td class="k">/loans/:id/requirements[/:rid]</td><td>The needs list: add manually, change state with a reason, waive, regenerate (returns a diff)</td></tr>
+            <tr><td><span class="method m-post">POST</span></td><td class="k">/documents/presign</td><td>Existing endpoint, plus <code>requirementId</code> and <code>itemId</code> to fill a requirement</td></tr>
+            <tr><td><span class="method m-post">POST</span> <span class="method m-patch">PATCH</span></td><td class="k">/loans/:id/findings[/:fid/clear]</td><td>Raise a finding; clear it with a note of at least 3 characters</td></tr>
+            <tr><td><span class="method m-get">GET</span> <span class="method m-post">POST</span></td><td class="k">/loans/:id/prompts[/:pid/send|dismiss]</td><td>Persisted email prompts; "send" goes through SES rather than <code>mailto:</code></td></tr>
+            <tr><td><span class="method m-get">GET</span></td><td class="k">/loans/:id/timeline</td><td>Transitions, step events, field changes, messages and overrides, merged</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 10 SECURITY -->
+    <section id="security">
+      <span class="sec-num">10</span>
+      <h2>Permissions and security</h2>
+      <p class="sub">Cerbos stays the single decision point for actions, as <code>ARCHITECTURE.md</code> requires. The workflow decides <em>which</em> roles hold a workflow action, and Cerbos decides <em>whether this person</em> may take it on <em>this loan</em>.</p>
+      <div class="grid-2">
+        <div class="panel">
+          <h4>Two layers</h4>
+          <ul>
+            <li><b>Relationship (Cerbos, code):</b> may this user act on this loan at all? Branch, assignment, restricted flag, MFA. These are the existing derived roles, rewritten over <code>loan_assignments</code>.</li>
+            <li><b>Workflow action (Cerbos + data):</b> a new action <code>workflow_act</code> on the loan resource with attributes <code>{action, stageKey, targetKey, grantedRoles[]}</code>. <code>grantedRoles</code> comes from the compiled <code>wf_action_grants</code>, and the rule is <code>hasIntersection(P.attr.workflowRoles, R.attr.grantedRoles)</code>.</li>
+            <li><b>Field access (engine + materialised table):</b> per field, so it is not a Cerbos call per field. It is resolved from <code>wf_effective_access</code>, enforced in the read projection and the write validator, and audited.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>Field access resolution (most specific wins)</h4>
+          <ol style="margin:8px 0 0; padding-left:18px; color:var(--ink-2); font-size:14.5px">
+            <li>A field rule for this role at this stage</li>
+            <li>A field rule for this role at every stage (<code>*</code>)</li>
+            <li>A collection, section, then tab rule for this role</li>
+            <li>The role × stage default</li>
+            <li>Otherwise <code>hidden</code></li>
+          </ol>
+          <p>The lifecycle then applies. A field that has not opened yet is <code>upcoming</code> (read-only). A locked field is <code>locked</code>. A system or stamp field is read-only. An <code>edit</code> means a person may type into it, not that a step needs it.</p>
+        </div>
+        <div class="panel">
+          <h4>Permissions catalogue</h4>
+          <ul>
+            <li><code>workflow.manage</code> (exists): edit drafts, validate, simulate, role bindings.</li>
+            <li><code>workflow.publish</code> (new, MFA): publish and migrate. A capability given to one or two people, not to every admin.</li>
+            <li>New resource kind <code>workflow</code>, with policy, schema, tests and a <code>RESOURCE_KINDS</code> entry, added together as the backend's rules require.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>Data protection</h4>
+          <ul>
+            <li>PII fields (<code>wf_fields.pii</code>), such as SSN and DOB, are encrypted with the existing <code>FieldEncryptor</code>. <code>loan_field_values.value</code> holds only the last 4 characters.</li>
+            <li>Masking and hiding happen on the server. The client never receives a hidden value.</li>
+            <li>Every write records <code>cerbosCallId</code> and a field-level diff (<code>audit.recordChange</code>). Gate overrides need a reason and are kept for good.</li>
+            <li>The client never asserts its role or stage (today's <code>asRole</code> goes away). The "view as role" preview becomes a simulator feature.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 PUBLISHING -->
+    <section id="publishing">
+      <span class="sec-num">11</span>
+      <h2>Publishing and versions</h2>
+      <p class="sub">The draft can be broken while someone works on it; a published version never is. The validator is the reason it is safe to hand the process to an administrator.</p>
+      <div class="grid-2">
+        <div class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> draft : start from live
+  draft --> validating : Publish
+  validating --> draft : errors found
+  validating --> published : passes (compile + seal)
+  published --> retired : newer live and no loans left
+  draft --> [*] : discard
+</pre>
+        </div>
+        <div class="panel">
+          <h4>What happens on publish</h4>
+          <ol style="margin:8px 0 0; padding-left:18px; color:var(--ink-2); font-size:14.5px">
+            <li>Lock the version and set <code>status = validating</code>.</li>
+            <li>Run the validator (engine plus database checks) and store the findings.</li>
+            <li>Run the <code>wf_assertions</code>, business-language tests such as "a Loan Officer never sees <code>buy_rate</code>".</li>
+            <li>Compile into <code>compiled</code> with a <code>compiled_hash</code> and the <code>engine_version</code>.</li>
+            <li>Materialise <code>wf_effective_access</code>.</li>
+            <li>Seal: <code>published</code>. New loans start on it; loans already running keep theirs.</li>
+            <li>Create the next draft lazily, on the next edit.</li>
+          </ol>
+        </div>
+      </div>
+      <h3>What the validator refuses</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Severity</th><th>Checks</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge b-bad">Error</span></td><td>
+              <ul style="margin:0; padding-left:18px">
+                <li>No stages; a stage with no statuses or no entry status; a non-terminal stage with no advance transition or action role.</li>
+                <li>An unreachable status or stage.</li>
+                <li>A dangling reference anywhere (step, form, template, requirement, field, role or status).</li>
+                <li>A condition that uses an unknown field or fact, or an operator the field type does not accept.</li>
+                <li>A cycle in computed-field formulas; a static cycle among automations (<code>move_stage</code> and <code>set_status</code> graph).</li>
+                <li>A required field on a step's form that the step's role cannot edit at that stage.</li>
+                <li>An unknown template token.</li>
+                <li>A select field without options; a tab block pointing at a missing section.</li>
+                <li>A failing assertion.</li>
+                <li>A stage or status removed while live loans sit in it, with no migration mapping.</li>
+              </ul>
+            </td></tr>
+            <tr><td><span class="badge b-warn">Warning</span></td><td>
+              <ul style="margin:0; padding-left:18px">
+                <li>A stage with no steps.</li>
+                <li>A custom field placed on no tab or form.</li>
+                <li>A role that works loans but has no people bound to it.</li>
+                <li>A section that is empty for every role.</li>
+                <li>An automation that can never fire.</li>
+                <li>A gate condition nobody is responsible for.</li>
+                <li>A row marked <code>is_assumption</code> (shown as an assumption until confirmed).</li>
+              </ul>
+              Warnings can be waived with a reason.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Loans already in flight</h3>
+      <div class="prose">
+        <p>By default they finish on the version they started on. That is safe and enough for a long time. When a change must reach them, a <b>migration</b> maps removed or renamed stage, status and step keys from the old version to the new one. A dry run lists every loan it would refuse to move and why, for example "sits in a status that no longer exists". Then it moves the rest, writing a <code>migrate</code> transition on each. This is built last, on purpose.</p>
+      </div>
+    </section>
+
+    <!-- 12 SHOWCASE -->
+    <section id="showcase">
+      <span class="sec-num">12</span>
+      <h2>UI showcase</h2>
+      <p class="sub">How the module looks in the frontend, in the app's own design language. These are illustrations with example data. Each screen says which tables it writes, so the UI and the schema can be read together.</p>
+      <div class="legend" style="margin-bottom:18px">
+        <span>Access states:</span><span class="acc a-edit">Edit</span><span class="acc a-view">View</span><span class="acc a-mask">Mask</span><span class="acc a-hidden">Hidden</span><span class="acc a-inh">Inherit</span>
+      </div>
+      <div class="showcase">
+
+        <!-- A. Lanes -->
+        <div class="shot">
+          <div class="shot-h"><h3>Workflow builder · Lanes</h3><span class="badge">/admin/workflow</span></div>
+          <p class="shot-desc">Each stage is a lane with its entry gate at the top, and each step is a card showing its kind, owner, completion rule, condition and automations. Drag to reorder or move between stages. Errors are outlined in red, and the Publish button counts what is left to fix.</p>
+          <div class="mock">
+            <div class="mock-bar"><span class="route">/admin/workflow?view=lanes</span><span class="mt">Administration › Workflow</span></div>
+            <div class="mock-body"><div class="mock-wide">
+              <div class="app-head">
+                <div><div class="crumb">Administration › Workflow</div><div class="app-h">Bridge lending</div></div>
+                <div class="row"><span class="badge b-warn">Draft v4 · Saved</span><span class="badge b-ok"><span class="dot"></span>v3 live</span><span class="seg"><span class="on">Lanes</span><span>Map</span></span><button class="btn">Simulate</button><button class="btn primary">Publish · 2 to fix</button></div>
+              </div>
+              <div class="lanes">
+                <div class="lane">
+                  <div class="lane-h"><b>Pre-Approval</b><span class="badge b-sky">Credit</span></div>
+                  <div class="lane-sub">6 statuses · owner Credit</div>
+                  <div class="gate-chip">Entry gate · <b>nothing to check</b></div>
+                  <div class="stepc"><span class="kind">Review</span><span class="t">Credit review</span><span class="d">Done when status reaches Pre-Approval Requested</span><div class="row"><span class="badge b-lav">Credit</span></div></div>
+                  <div class="stepc"><span class="kind">Email</span><span class="t">Request internal pre-approval</span><span class="d">Manual · stamps ts_internal_pre_approval_requested</span><div class="row"><span class="badge b-lav">Credit</span><span class="badge">1 automation</span></div></div>
+                  <div class="stepc"><span class="kind">Decision</span><span class="t">Investor pre-approval</span><span class="d">Outcomes: Pre-approved · Not pre-approved</span><div class="row"><span class="badge b-lav">Credit</span></div></div>
+                  <div class="stepc"><span class="kind">Signature</span><span class="t">LOI signed</span><span class="d">DocuSign · sets status LOI Signed</span><div class="row"><span class="badge b-lav">Credit</span></div></div>
+                  <div class="add">+ Add step</div>
+                </div>
+                <div class="lane">
+                  <div class="lane-h"><b>Pre-Processing</b><span class="badge b-peach">Client Mgmt</span></div>
+                  <div class="lane-sub">1 status · owner Client Mgmt</div>
+                  <div class="gate-chip">Entry gate · <b>LOI signed</b></div>
+                  <div class="stepc"><span class="kind">Documents</span><span class="t">Issue the needs list</span><span class="d">Done when the needs list is issued</span><div class="row"><span class="badge b-peach">Client Mgmt</span><span class="badge">1 automation</span></div></div>
+                  <div class="stepc"><span class="kind">Task</span><span class="t">Assign the CM</span><span class="d">Manual</span><div class="row"><span class="badge b-peach">CM team lead</span></div></div>
+                  <div class="stepc"><span class="kind">Review</span><span class="t">Verify No Fly</span><span class="d">Per guarantor · manual</span><div class="row"><span class="badge b-lav">Credit</span><span class="badge b-info">× each guarantor</span></div></div>
+                  <div class="stepc"><span class="kind">Task</span><span class="t">Order construction review</span><span class="d">Manual · stamps ts_budget_vendor_kickoff</span><div class="row"><span class="badge b-peach">Client Mgmt</span><span class="badge b-amber">Only when: is construction</span></div></div>
+                  <div class="add">+ Add step</div>
+                </div>
+                <div class="lane">
+                  <div class="lane-h"><b>Processing</b><span class="badge b-peach">Client Mgmt</span></div>
+                  <div class="lane-sub">1 status · owner Client Mgmt</div>
+                  <div class="gate-chip">Entry gate · <b>needs list issued</b></div>
+                  <div class="stepc"><span class="kind">Documents</span><span class="t">Collect the needs</span><span class="d">Done when all but closing are received</span><div class="row"><span class="badge b-peach">Client Mgmt</span></div></div>
+                  <div class="stepc"><span class="kind">Upload</span><span class="t">Upload the budget</span><span class="d">Fills requirement: Construction budget</span><div class="row"><span class="badge b-lav">Reviewers</span><span class="badge b-amber">Only when: is construction</span></div></div>
+                  <div class="stepc"><span class="kind">Review</span><span class="t">Approve the track record</span><span class="d">Outcomes: Approved · Support requested</span><div class="row"><span class="badge b-lav">Construction Mgmt</span></div></div>
+                  <div class="add">+ Add step</div>
+                </div>
+                <div class="lane">
+                  <div class="lane-h"><b>Internal Review</b><span class="badge b-lav">Underwriting</span></div>
+                  <div class="lane-sub">5 statuses · owner Underwriting</div>
+                  <div class="gate-chip">Entry gate · <b>3 conditions</b></div>
+                  <div class="stepc"><span class="kind">Review</span><span class="t">Clear internal findings</span><span class="d">One task per open finding</span><div class="row"><span class="badge b-lav">Underwriting</span></div></div>
+                  <div class="stepc sel"><span class="kind">Form</span><span class="t">Credit memo</span><span class="d">Form: Credit memo · status in Approved, Cond. approved</span><div class="row"><span class="badge b-lav">Underwriting</span></div></div>
+                  <div class="stepc err"><span class="kind">Decision</span><span class="t">Internal decision</span><span class="d" style="color:var(--bad-fg)">"Credit memo summary" is required but Management can't edit it here</span><div class="row"><span class="badge b-lav">Management</span><span class="badge">2 outcomes</span></div></div>
+                  <div class="add">+ Add step</div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+          <div class="writes">Writes <code>wf_steps</code>, <code>wf_stages</code> and <code>wf_gates</code> through <code>POST /workflows/:id/draft/ops</code> (<code>move_step</code>, <code>add_step</code>).</div>
+        </div>
+
+        <!-- B. Step sheet -->
+        <div class="shot">
+          <div class="shot-h"><h3>Step editor · Outcomes</h3><span class="badge">step sheet</span></div>
+          <p class="shot-desc">A decision step's outcomes do what <code>statusAfterTask</code> and <code>movesTo</code> do in code today: each outcome can set a status, take a transition and require a note. The other tabs set the owner, the completion rule, the "only when" condition and the automations.</p>
+          <div class="mock">
+            <div class="mock-bar"><span class="route">/admin/workflow?step=internal_decision</span><span class="mt">Step: Internal decision</span></div>
+            <div class="mock-body"><div class="mock-mid">
+              <div class="sheet">
+                <div class="sheet-h"><div><div class="crumb">Internal Review · Decision</div><b style="font-size:15px">Internal decision</b></div><div class="row"><button class="btn ghost">Move up</button><button class="btn danger">Delete step</button></div></div>
+                <div class="tabs-line"><span>Assign</span><span>Done when</span><span class="on">Outcomes</span><span>Form &amp; fields</span><span>Rules</span><span>Automations · 2</span></div>
+                <div class="sheet-b">
+                  <table class="mini-table">
+                    <thead><tr><th>Outcome</th><th>Tone</th><th>Sets status</th><th>Then</th><th>Note</th></tr></thead>
+                    <tbody>
+                      <tr><td><b>Approved</b></td><td><span class="badge b-ok">Success</span></td><td>Approved</td><td>Offer "Submit to Investor Review"</td><td class="muted">Optional</td></tr>
+                      <tr><td><b>Conditionally approved</b></td><td><span class="badge b-ok">Success</span></td><td>Conditionally approved</td><td>Offer "Submit to Investor Review"</td><td>Required</td></tr>
+                      <tr><td><b>Update requested</b></td><td><span class="badge b-warn">Warning</span></td><td>Feedback requested</td><td>Rewind to <b>Processing</b></td><td>Required</td></tr>
+                    </tbody>
+                  </table>
+                  <div class="add" style="text-align:left">+ Add outcome</div>
+                  <hr class="soft">
+                  <div class="f3">
+                    <div class="fld"><label>Done by</label><div class="inp sel">Management</div></div>
+                    <div class="fld"><label>Due</label><div class="inp sel">3 days after stage entry</div></div>
+                    <div class="fld"><label>Repeat for</label><div class="inp sel">Once per loan</div></div>
+                  </div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+          <div class="writes">Writes <code>wf_steps</code> and <code>wf_step_outcomes</code> (<code>sets_status_id</code>, <code>takes_transition_id</code>).</div>
+        </div>
+
+        <!-- C. Condition builder -->
+        <div class="shot">
+          <div class="shot-h"><h3>Condition builder</h3><span class="badge">used everywhere</span></div>
+          <p class="shot-desc">One component sets every condition: when steps, fields, sections and tabs show, gate checks, needs-list rules, automation filters and access rules. Groups nest. Saved conditions such as "Is construction" are reusable by name, and the editor offers only the operators a field's type accepts.</p>
+          <div class="mock">
+            <div class="mock-bar"><span class="route">rule builder · saved condition "Needs senior review"</span><span class="mt">Condition</span></div>
+            <div class="mock-body"><div class="mock-mid">
+              <div class="cond">
+                <div class="cond-h"><span class="seg"><span class="on">All of</span><span>Any of</span></span><span>these are true</span></div>
+                <div class="rule"><div class="inp sel">Transaction type</div><div class="inp sel">is any of</div><div class="inp">Purchase</div><span class="x">×</span></div>
+                <div class="cond nest">
+                  <div class="cond-h"><span class="seg"><span>All of</span><span class="on">Any of</span></span></div>
+                  <div class="rule"><div class="inp sel">Loan amount</div><div class="inp sel">&gt;</div><div class="inp">$2,000,000</div><span class="x">×</span></div>
+                  <div class="rule"><div class="inp sel" style="color:var(--brand)">Saved · Is construction</div><div class="inp ro">is true</div><div class="inp ro">—</div><span class="x">×</span></div>
+                </div>
+                <div class="rule"><div class="inp sel">Count of guarantors where FICO &lt; 680</div><div class="inp sel">≥</div><div class="inp">1</div><span class="x">×</span></div>
+                <div class="row"><button class="btn">+ Rule</button><button class="btn">+ Group</button><button class="btn">+ Saved condition</button></div>
+              </div>
+              <p class="muted" style="margin:10px 0 0">Reads as: Purchase, and either over $2,000,000 or construction, and at least one guarantor under 680 FICO. <b>Used by</b> 2 steps, 1 requirement rule.</p>
+            </div></div>
+          </div>
+          <div class="writes">Writes <code>wf_conditions.expression</code>, or an inline <code>jsonb</code> column such as <code>show_if</code> or <code>condition</code>. <code>wf_references</code> is rebuilt on save.</div>
+        </div>
+
+        <!-- D. Field catalogue -->
+        <div class="shot">
+          <div class="shot-h"><h3>Fields · catalogue and editor</h3><span class="badge">/admin/fields</span></div>
+          <p class="shot-desc">Every field the loan can hold, grouped and searchable. The editor sets type, storage, validation, lifecycle (the stage it opens at and the stage it locks at), the estimate–final pair, masking and PII. A computed field takes a formula instead of input.</p>
+          <div class="mock">
+            <div class="mock-bar"><span class="route">/admin/fields?field=ltc</span><span class="mt">Fields &amp; forms</span></div>
+            <div class="mock-body"><div class="mock-wide">
+              <div class="split">
+                <div class="list">
+                  <div class="grp">Loan structure · 17</div>
+                  <div class="li"><div>Requested loan amount<small>requested_loan_amount · currency</small></div><span class="badge">Value</span></div>
+                  <div class="li"><div>Est. purchase price<small>est_purchase_price · currency</small></div><span class="badge b-warn">Locks Pre-Proc.</span></div>
+                  <div class="li on"><div>LTC<small>ltc · percent</small></div><span class="badge b-brand">Computed</span></div>
+                  <div class="li"><div>Buy rate<small>buy_rate · percent</small></div><span class="badge b-rose">Restricted</span></div>
+                  <div class="grp">Sponsor · 13</div>
+                  <div class="li"><div>Middle FICO<small>guarantors.middle_fico · integer</small></div><span class="badge b-info">Per guarantor</span></div>
+                  <div class="li"><div>SSN<small>guarantors.ssn · text</small></div><span class="badge b-bad">PII · last 4</span></div>
+                </div>
+                <div class="sheet">
+                  <div class="sheet-h"><div><div class="crumb">ltc · Loan structure</div><b style="font-size:15px">Loan-to-cost</b></div><span class="badge b-brand">Computed</span></div>
+                  <div class="sheet-b">
+                    <div class="f3">
+                      <div class="fld"><label>Type</label><div class="inp sel">Percent</div></div>
+                      <div class="fld"><label>Storage</label><div class="inp sel">Computed</div></div>
+                      <div class="fld"><label>Precision</label><div class="inp">1 decimal</div></div>
+                    </div>
+                    <div class="fld"><label>Formula</label><div class="inp mono" style="font-size:12px">requested_loan_amount / (final(purchase_price) + final(budget))</div></div>
+                    <div class="row"><span class="badge b-ok">Valid · percent</span><span class="muted">Inputs: requested_loan_amount, purchase_price ⇄ est_purchase_price, budget ⇄ est_budget</span></div>
+                    <div class="f3">
+                      <div class="fld"><label>Shown when</label><div class="inp sel">Always</div></div>
+                      <div class="fld"><label>Policy check</label><div class="inp sel">≤ param ltc_max</div></div>
+                      <div class="fld"><label>Dimension</label><div class="inp sel">No</div></div>
+                    </div>
+                    <div class="fld"><label>Used by</label><div class="row"><span class="why">Gate · Investor Review</span><span class="why">Loan header</span><span class="why">Metrics widget</span></div></div>
+                  </div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+          <div class="writes">Writes <code>wf_fields</code> (<code>formula</code>, <code>storage</code>, <code>validation</code>, <code>opens_at_stage_id</code>, <code>locks_at_stage_id</code>, <code>estimate_of_field_id</code>) and <code>wf_field_dependencies</code>.</div>
+        </div>
+
+        <!-- E. Tabs & layout -->
+        <div class="shot">
+          <div class="shot-h"><h3>Tabs &amp; layout designer</h3><span class="badge">/admin/layout</span></div>
+          <p class="shot-desc">The loan record's tab strip and the blocks inside each tab. A block is a section of fields (with a layout) or a built-in widget. On the right, a live preview renders as a chosen role and stage on a sample loan.</p>
+          <div class="mock">
+            <div class="mock-bar"><span class="route">/admin/layout?tab=project</span><span class="mt">Tabs &amp; layout</span></div>
+            <div class="mock-body"><div class="mock-wide">
+              <div class="tabs-line" style="margin-bottom:12px"><span>Workflow</span><span>Sponsor</span><span class="on">Project</span><span>Construction <span class="badge b-amber" style="margin-left:4px">when</span></span><span>Loan</span><span>Transaction</span><span>Contacts</span><span>UW Material</span><span>Closing</span><span style="color:var(--brand)">+ Tab</span></div>
+              <div class="split">
+                <div class="list">
+                  <div class="grp">Main column</div>
+                  <div class="li"><div>Property<small>Section · fields · 2 columns · 5 fields</small></div><span class="badge">≡</span></div>
+                  <div class="li on"><div>Valuation<small>Section · comparison (estimate vs final) · 3 rows</small></div><span class="badge">≡</span></div>
+                  <div class="li"><div>Refinance history<small>Section · only when refinance</small></div><span class="badge b-amber">when</span></div>
+                  <div class="li"><div>Units &amp; area<small>Section · comparison · 8 rows</small></div><span class="badge">≡</span></div>
+                  <div class="grp">Rail</div>
+                  <div class="li"><div>Milestones<small>Widget · group: appraisal</small></div><span class="badge b-brand">widget</span></div>
+                  <div class="li"><div style="color:var(--brand)">+ Section or widget</div></div>
+                </div>
+                <div class="card-m">
+                  <div class="ch"><b>Preview · as Credit · Pre-Processing</b><span class="seg"><span class="on">Credit</span><span>Loan officer</span><span>Closing</span></span></div>
+                  <div class="cb">
+                    <b style="font-size:12.5px">Valuation</b>
+                    <table class="mini-table">
+                      <thead><tr><th></th><th>Estimated</th><th>Final</th></tr></thead>
+                      <tbody>
+                        <tr><td>Purchase price</td><td>$1,850,000 <span class="acc a-view" style="min-width:0">locked</span></td><td>— <span class="acc a-edit" style="min-width:0">edit</span></td></tr>
+                        <tr><td>As-is value</td><td>$1,900,000 <span class="acc a-view" style="min-width:0">locked</span></td><td class="muted">opens at Processing</td></tr>
+                        <tr><td>After-repair value</td><td>$3,400,000 <span class="acc a-view" style="min-width:0">locked</span></td><td class="muted">opens at Processing</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+          <div class="writes">Writes <code>wf_tabs</code>, <code>wf_tab_blocks</code>, <code>wf_sections</code> and <code>wf_section_items</code> (<code>comparison_row</code>: <code>estimate_field_id</code>, <code>final_field_id</code>).</div>
+        </div>
+
+        <!-- F. Access matrix -->
+        <div class="shot">
+          <div class="shot-h"><h3>Access matrix</h3><span class="badge">/admin/access</span></div>
+          <p class="shot-desc">Pick a role. Rows are fields grouped by section, columns are stages. The top row is the role's default per stage, and a dashed cell inherits it. Any cell can be overridden. Hovering a cell explains which rule won.</p>
+          <div class="mock">
+            <div class="mock-bar"><span class="route">/admin/access?role=loan_officer</span><span class="mt">Field access</span></div>
+            <div class="mock-body"><div class="mock-wide">
+              <div class="app-head" style="margin-bottom:10px"><div class="row"><span class="lbl">Role</span><div class="inp sel" style="min-width:180px">Loan officer</div></div><span class="muted">Most specific setting wins · Edit applies to the work this role is doing</span></div>
+              <table class="mini-table matrix">
+                <thead><tr><th style="text-align:left">Field</th><th>Pre-Approval</th><th>Pre-Processing</th><th>Processing</th><th>Internal Review</th><th>Investor Review</th><th>Closing</th></tr></thead>
+                <tbody>
+                  <tr style="background:var(--surface-2)"><td><b>Default for this role</b></td><td class="cell"><span class="acc a-edit">Edit</span></td><td class="cell"><span class="acc a-view">View</span></td><td class="cell"><span class="acc a-view">View</span></td><td class="cell"><span class="acc a-view">View</span></td><td class="cell"><span class="acc a-view">View</span></td><td class="cell"><span class="acc a-view">View</span></td></tr>
+                  <tr><td>Requested loan amount</td><td class="cell"><span class="acc a-inh">Edit</span></td><td class="cell"><span class="acc a-inh">View</span></td><td class="cell"><span class="acc a-inh">View</span></td><td class="cell"><span class="acc a-inh">View</span></td><td class="cell"><span class="acc a-inh">View</span></td><td class="cell"><span class="acc a-inh">View</span></td></tr>
+                  <tr><td>Buy rate</td><td class="cell"><span class="acc a-hidden">Hidden</span></td><td class="cell"><span class="acc a-hidden">Hidden</span></td><td class="cell"><span class="acc a-hidden">Hidden</span></td><td class="cell"><span class="acc a-hidden">Hidden</span></td><td class="cell"><span class="acc a-hidden">Hidden</span></td><td class="cell"><span class="acc a-hidden">Hidden</span></td></tr>
+                  <tr><td>Guarantor SSN</td><td class="cell"><span class="acc a-mask">Mask</span></td><td class="cell"><span class="acc a-mask">Mask</span></td><td class="cell"><span class="acc a-mask">Mask</span></td><td class="cell"><span class="acc a-mask">Mask</span></td><td class="cell"><span class="acc a-mask">Mask</span></td><td class="cell"><span class="acc a-mask">Mask</span></td></tr>
+                  <tr><td>Appraiser contact</td><td class="cell"><span class="acc a-hidden">Hidden</span></td><td class="cell"><span class="acc a-hidden">Hidden</span></td><td class="cell"><span class="acc a-hidden">Hidden</span></td><td class="cell"><span class="acc a-hidden">Hidden</span></td><td class="cell"><span class="acc a-hidden">Hidden</span></td><td class="cell"><span class="acc a-hidden">Hidden</span></td></tr>
+                  <tr><td>Credit memo rating</td><td class="cell"><span class="acc a-hidden">Hidden</span></td><td class="cell"><span class="acc a-hidden">Hidden</span></td><td class="cell"><span class="acc a-hidden">Hidden</span></td><td class="cell"><span class="acc a-hidden">Hidden</span></td><td class="cell"><span class="acc a-hidden">Hidden</span></td><td class="cell"><span class="acc a-hidden">Hidden</span></td></tr>
+                </tbody>
+              </table>
+              <p class="muted" style="margin:10px 0 0">Effective for <b>Buy rate × Processing</b>: Hidden, from field rule <code>buy_rate · loan_officer · every stage</code>, which beats the default View.</p>
+            </div></div>
+          </div>
+          <div class="writes">Writes <code>wf_access_defaults</code> and <code>wf_access_rules</code>. Publish expands them into <code>wf_effective_access</code>.</div>
+        </div>
+
+        <!-- G. Needs list designer -->
+        <div class="shot">
+          <div class="shot-h"><h3>Needs list designer</h3><span class="badge">/admin/requirements</span></div>
+          <p class="shot-desc">Set a loan profile on the left. The right side shows the needs list the rules generate for it, and every item names the rule that put it there. The same screen manages the requirement catalogue and the rules.</p>
+          <div class="mock">
+            <div class="mock-bar"><span class="route">/admin/requirements?view=designer</span><span class="mt">Documents &amp; needs list</span></div>
+            <div class="mock-body"><div class="mock-wide">
+              <div class="split">
+                <div class="card-m">
+                  <div class="ch"><b>Loan profile</b><span class="badge">example</span></div>
+                  <div class="cb">
+                    <div class="fld"><label>Loan program</label><div class="inp sel">Ground-up construction</div></div>
+                    <div class="fld"><label>Transaction</label><div class="inp sel">Purchase</div></div>
+                    <div class="f2"><div class="fld"><label>Broker</label><div class="inp sel">Yes</div></div><div class="fld"><label>Guarantors</label><div class="inp">2</div></div></div>
+                    <div class="f2"><div class="fld"><label>Property state</label><div class="inp sel">NY</div></div><div class="fld"><label>At stage</label><div class="inp sel">Pre-Processing</div></div></div>
+                  </div>
+                </div>
+                <div class="card-m">
+                  <div class="ch"><b>Generated list · 14 items</b><span class="row"><span class="badge b-amber">Sponsor 6</span><span class="badge b-sky">Property 5</span><span class="badge">Transaction 3</span></span></div>
+                  <div class="cb" style="gap:0; padding:0">
+                    <div class="li"><div>Purchase and sale agreement<small>Transaction · borrower-facing</small></div><span class="why">rule: purchase</span></div>
+                    <div class="li"><div>Construction budget<small>Property · reviewed by Construction Mgmt</small></div><span class="why">rule: is construction</span></div>
+                    <div class="li"><div>Plans and scope of work<small>Property</small></div><span class="why">rule: is construction</span></div>
+                    <div class="li"><div>Broker agreement<small>Transaction</small></div><span class="why">rule: broker</span></div>
+                    <div class="li"><div>Attorney engagement<small>Transaction · internal</small></div><span class="why">rule: attorney state</span></div>
+                    <div class="li"><div>Government ID · Guarantor 1, Guarantor 2<small>Sponsor · one per guarantor · valid 90 days</small></div><span class="why">rule: always</span></div>
+                    <div class="li"><div>Credit authorisation · Guarantor 1, Guarantor 2<small>Sponsor · DocuSign</small></div><span class="why">rule: always</span></div>
+                  </div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+          <div class="writes">Writes <code>wf_requirement_types</code> and <code>wf_requirement_rules</code>. At runtime: <code>loan_requirements</code> (with <code>rule_key</code>) and <code>loan_requirement_documents</code>.</div>
+        </div>
+
+        <!-- H. Automations -->
+        <div class="shot">
+          <div class="shot-h"><h3>Automation editor</h3><span class="badge">step, stage or global</span></div>
+          <p class="shot-desc">An automation reads as a sentence: when this happens, if this holds, do these things in order. Triggers and actions come from fixed lists, so the validator can follow every chain and catch loops before publish.</p>
+          <div class="mock">
+            <div class="mock-bar"><span class="route">/admin/workflow?step=loi_signed&amp;automation=auto_after_loi</span><span class="mt">Automation</span></div>
+            <div class="mock-body"><div class="mock-mid">
+              <div style="display:flex; flex-direction:column; gap:8px">
+                <div class="wtn"><span>WHEN</span><div class="row"><div class="inp sel" style="min-width:200px">Step completed</div><div class="inp sel" style="min-width:160px">LOI signed</div></div></div>
+                <div class="wtn"><span>IF</span><div class="row"><div class="inp sel" style="min-width:160px">Saved · Is construction</div><span class="muted">is true</span></div></div>
+                <div class="wtn"><span>THEN</span><div style="display:flex; flex-direction:column; gap:6px">
+                  <div class="row"><span class="badge">1</span><div class="inp sel" style="min-width:170px">Set status</div><div class="inp sel">LOI Signed</div></div>
+                  <div class="row"><span class="badge">2</span><div class="inp sel" style="min-width:170px">Add requirements</div><div class="inp sel">Construction budget, Plans and scope</div></div>
+                  <div class="row"><span class="badge">3</span><div class="inp sel" style="min-width:170px">Start timer</div><div class="inp">Milestone: target budget (+10 days)</div></div>
+                  <div class="row"><span class="badge">4</span><div class="inp sel" style="min-width:170px">Prompt email</div><div class="inp sel">Needs list to the sponsor</div></div>
+                  <div class="row"><span class="badge">5</span><div class="inp sel" style="min-width:170px">Notify role</div><div class="inp">Client Mgmt: "LOI signed, kick off"</div></div>
+                </div></div>
+                <p class="muted" style="margin:4px 0 0">When <b>LOI signed</b> is completed and the loan is construction: set status to LOI Signed, add 2 requirements, start the budget milestone, prompt "Needs list to the sponsor", and notify Client Mgmt.</p>
+              </div>
+            </div></div>
+          </div>
+          <div class="writes">Writes <code>wf_automations</code> and <code>wf_automation_actions</code>. At runtime: <code>loan_automation_runs</code>, <code>loan_prompts</code>, <code>loan_timers</code>, and outbox jobs.</div>
+        </div>
+
+        <!-- I. Template editor -->
+        <div class="shot">
+          <div class="shot-h"><h3>Email and document templates</h3><span class="badge">/admin/emails</span></div>
+          <p class="shot-desc">Recipients, subject and body with <code>{{tokens}}</code> from the field catalogue and facts. The preview renders as a chosen role, so restricted fields read <code>[restricted]</code> and masked ones stay masked. Sending is either a prompt to a person or automatic through SES.</p>
+          <div class="mock">
+            <div class="mock-bar"><span class="route">/admin/emails?template=tpl_needs_list</span><span class="mt">Email templates</span></div>
+            <div class="mock-body"><div class="mock-wide">
+              <div class="split">
+                <div style="display:flex; flex-direction:column; gap:8px">
+                  <div class="f2"><div class="fld"><label>To</label><div class="inp"><span class="token">{{sponsor.email}}</span></div></div><div class="fld"><label>Cc</label><div class="inp"><span class="token">{{team.client_management.email}}</span></div></div></div>
+                  <div class="fld"><label>Subject</label><div class="inp">Documents for <span class="token">{{loan.number}}</span></div></div>
+                  <div class="fld"><label>Body</label><div class="inp" style="align-items:flex-start; min-height:110px; display:block">Hi <span class="token">{{sponsor.name}}</span>,<br><br>Here is what we need for <span class="token">{{property.address}}</span>:<br><span class="token">{{needs.open_list}}</span><br><br><span class="token">{{#if is_construction}}</span> Please include your draw schedule. <span class="token">{{/if}}</span></div></div>
+                  <div class="row"><span class="lbl">Send</span><span class="seg"><span class="on">Prompt a person</span><span>Automatically</span></span></div>
+                </div>
+                <div class="email-prev">
+                  <div class="eh"><b>Preview as Client Mgmt</b> · ML-2026-00124<br>To: ops@harborline.example · Subject: Documents for ML-2026-00124</div>
+                  Hi Harborline Capital LLC,<br><br>Here is what we need for 412 Ashford Ave, Brooklyn NY:<br>• Purchase and sale agreement<br>• Construction budget<br>• Government ID, Guarantor 2<br><br>Please include your draw schedule.
+                </div>
+              </div>
+            </div></div>
+          </div>
+          <div class="writes">Writes <code>wf_templates</code>. At runtime: <code>loan_prompts</code> and <code>loan_messages</code> (SES, through the outbox).</div>
+        </div>
+
+        <!-- J. Simulator -->
+        <div class="shot">
+          <div class="shot-h"><h3>Simulator</h3><span class="badge">/admin/preview</span></div>
+          <p class="shot-desc">Walk a copy of a sample loan through the draft as any role: complete steps, change values, try to advance. It shows what each role would see, what the gate says and which automations fire. Nothing is saved.</p>
+          <div class="mock">
+            <div class="mock-bar"><span class="route">/admin/preview?sample=pre_processing&amp;as=client_management</span><span class="mt">Preview the draft</span></div>
+            <div class="mock-body"><div class="mock-wide">
+              <div class="app-head" style="margin-bottom:10px"><div class="row"><div class="inp sel" style="min-width:220px">Sample · ML-2026-00131 (Pre-Processing)</div><div class="inp sel" style="min-width:150px">As Client Mgmt</div><span class="badge b-warn">Draft v4</span></div><div class="row"><button class="btn">Reset</button><button class="btn">Advance anyway</button><button class="btn primary">Move to Processing</button></div></div>
+              <div class="grid-2" style="gap:12px">
+                <div class="card-m"><div class="ch"><b>Pre-Processing · tasks</b><span class="muted">2 of 5 done</span></div>
+                  <div>
+                    <div class="task"><span class="glyph g-done">✓</span><div><b>Issue the needs list</b><div class="muted">14 items · 3 Oct</div></div><span class="muted">Dana P.</span></div>
+                    <div class="task"><span class="glyph g-done">✓</span><div><b>Assign the CM</b></div><span class="muted">Ravi S.</span></div>
+                    <div class="task next"><span class="glyph g-next">→</span><div><b>Verify No Fly · Guarantor 2</b><div class="muted">Per guarantor</div></div><button class="btn">Mark done</button></div>
+                    <div class="task"><span class="glyph g-todo">·</span><div><b>Order construction review</b></div><span class="muted">Client Mgmt</span></div>
+                  </div>
+                </div>
+                <div class="card-m"><div class="ch"><b>Gate into Processing</b><span class="badge b-bad">1 unmet</span></div>
+                  <div class="cb">
+                    <div class="row"><span class="met">✓</span> Not on hold</div>
+                    <div class="row"><span class="met">✓</span> Needs list issued</div>
+                    <div class="row"><span class="unmet">✕</span> Track record at least Initial <span class="muted">· Construction Mgmt</span></div>
+                    <hr class="soft">
+                    <div class="muted">Automations fired: <b>auto_welcome</b> → prompt "Needs list to the sponsor"</div>
+                  </div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+          <div class="writes">Calls <code>POST /workflows/:id/draft/simulate</code> and writes nothing. Saved cases become <code>wf_assertions</code>.</div>
+        </div>
+
+        <!-- K. Publish console -->
+        <div class="shot">
+          <div class="shot-h"><h3>Publish console</h3><span class="badge">publish sheet</span></div>
+          <p class="shot-desc">Before anything goes live: what must be fixed (each issue links to where it is fixed), what to look at, what changed against the live version, and who is affected.</p>
+          <div class="mock">
+            <div class="mock-bar"><span class="route">/admin/workflow · Publish</span><span class="mt">Publish draft v4</span></div>
+            <div class="mock-body"><div class="mock-wide">
+              <div class="grid-2" style="gap:12px">
+                <div class="card-m">
+                  <div class="ch"><b>2 to fix before publishing</b><span class="badge b-bad">Errors</span></div>
+                  <div class="cb">
+                    <div><b>Internal decision</b> · "Credit memo summary" is required, but Management can't edit it at Internal Review. <a href="#showcase">Open step</a></div>
+                    <div><b>Automation auto_rework</b> · moves to "Rework", a stage this draft deleted. <a href="#showcase">Open automation</a></div>
+                  </div>
+                  <div class="ch" style="border-top:1px solid var(--edge)"><b>Worth a look · 2</b><span class="badge b-warn">Warnings</span></div>
+                  <div class="cb">
+                    <div>Field "Repeat broker group" is on no tab or form.</div>
+                    <div>Role "Vendor" has no people bound to it.</div>
+                  </div>
+                </div>
+                <div class="card-m">
+                  <div class="ch"><b>Changes against v3</b><span class="muted">12 edits by 2 people</span></div>
+                  <div>
+                    <div class="diffline"><span class="plus">+</span><span>Tab <b>Construction</b> (only when construction)</span><span class="badge">layout</span></div>
+                    <div class="diffline"><span class="plus">+</span><span>3 fields: draw count, retainage, GC licence</span><span class="badge">data</span></div>
+                    <div class="diffline"><span class="tilde">~</span><span>Gate into Investor Review: LTV max now uses <code>ltv_max</code></span><span class="badge">process</span></div>
+                    <div class="diffline"><span class="minus">−</span><span>Status "Rework" in Processing</span><span class="badge">process</span></div>
+                  </div>
+                  <div class="cb" style="border-top:1px solid var(--edge)">
+                    <div class="muted">New loans start on v4. <b>41 loans</b> in flight stay on v3; 0 sit in removed statuses.</div>
+                    <div class="row"><button class="btn primary" disabled style="opacity:.55">Publish v4 · 2 to fix</button><button class="btn">Run simulator</button></div>
+                  </div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+          <div class="writes">Writes <code>workflow_validations</code> and <code>workflow_validation_findings</code>, then <code>workflow_versions</code> (<code>compiled</code>, <code>published_at</code>) and <code>wf_effective_access</code>.</div>
+        </div>
+
+        <!-- L. Loan record -->
+        <div class="shot">
+          <div class="shot-h"><h3>The loan record, rendered from configuration</h3><span class="badge">/pipeline/ML-2026-00124</span></div>
+          <p class="shot-desc">What staff see. The stage strip, tabs, sections, tasks and gate all come from the loan's pinned version through <code>GET /loans/:id/view</code>. Nothing on this screen names a stage or a field in code.</p>
+          <div class="mock">
+            <div class="mock-bar"><span class="route">/pipeline/ML-2026-00124?tab=workflow</span><span class="mt">Loan record · as Underwriting</span></div>
+            <div class="mock-body"><div class="mock-wide">
+              <div class="app-head" style="margin-bottom:10px">
+                <div><div class="crumb">Pipeline › ML-2026-00124 · v3</div><div class="app-h">412 Ashford Ave, Brooklyn NY</div><div class="muted">Harborline Capital LLC · Ground-up construction · Purchase</div></div>
+                <div class="row"><span class="badge b-lav">Internal Review · In review</span><button class="btn">Put on hold</button><button class="btn primary">Submit to Investor Review…</button></div>
+              </div>
+              <div class="stagebar" style="margin-bottom:12px"><span class="done">Pre-Approval</span><span class="done">Pre-Processing</span><span class="done">Processing</span><span class="cur">Internal Review</span><span>Investor Review</span><span>Closing</span></div>
+              <div class="tabs-line" style="margin-bottom:12px"><span class="on">Workflow</span><span>Sponsor</span><span>Project</span><span>Construction</span><span>Loan</span><span>Transaction</span><span>Contacts</span><span>UW Material <span class="badge b-warn">3</span></span><span>Closing</span></div>
+              <div style="display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:12px">
+                <div class="card-m"><div class="ch"><b>Internal Review · tasks</b><span class="muted">2 of 4 done</span></div>
+                  <div>
+                    <div class="task"><span class="glyph g-done">✓</span><div><b>Package received</b><div class="muted">from Ravi S. · 2 Oct</div></div><span class="muted"></span></div>
+                    <div class="task"><span class="glyph g-done">✓</span><div><b>Finding: rent roll mismatch</b><div class="muted">Cleared · "Updated rent roll received"</div></div><span class="muted"></span></div>
+                    <div class="task next"><span class="glyph g-next">→</span><div><b>Credit memo</b><div class="muted">Form · Underwriting · due 9 Oct</div></div><button class="btn">Fill in form</button></div>
+                    <div class="task"><span class="glyph g-todo">·</span><div><b>Internal decision</b><div class="muted">Management</div></div><span></span></div>
+                  </div>
+                </div>
+                <div class="card-m"><div class="ch"><b>To move to Investor Review</b><span class="badge b-bad">2 unmet</span></div>
+                  <div class="cb">
+                    <div class="row"><span class="met">✓</span> Needs settled (all but closing)</div>
+                    <div class="row"><span class="met">✓</span> Internal findings cleared</div>
+                    <div class="row"><span class="unmet">✕</span> LTV 72% · max 70% (Ground-up)</div>
+                    <div class="row"><span class="unmet">✕</span> Decision Approved or Conditionally approved</div>
+                    <div class="kv" style="margin-top:6px"><div><small>LTV</small><b>72.0%</b></div><div><small>LTC</small><b>81.4%</b></div><div><small>Buy rate</small><b class="muted">—</b></div></div>
+                  </div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+          <div class="writes">Reads <code>workflow_versions.compiled</code>, <code>wf_effective_access</code>, <code>loan_field_values</code>, <code>loan_step_states</code> and <code>loan_requirements</code>. Buy rate shows "—" because the field is hidden for Underwriting, and the value never left the server.</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 13 BUILD -->
+    <section id="build">
+      <span class="sec-num">13</span>
+      <h2>Build plan</h2>
+      <p class="sub">Eight phases, each shippable alone and each finished when its invariant holds, not when its screen renders. Sizes are relative: S is about a week, M two to three, L four to six, for one experienced engineer. Phases 4 and 5 can run in parallel.</p>
+      <div class="phases">
+        <div class="phase">
+          <div class="ph-id"><b>Phase 0 · S–M</b><strong>Shared engine and contract</strong><span class="badge">no dependencies</span></div>
+          <div><ul>
+            <li>Extract <code>src/lib/workflow</code> into <code>@monacle/workflow-engine</code> (pure TypeScript, zero dependencies), published to GitHub Packages.</li>
+            <li>Extend the types: condition tree, formula tree, outcomes, transitions, overlays, collections, tabs and blocks, requirements, templates, milestones, parameters.</li>
+            <li>Add <code>compile()</code> (rows to document), a structural trigger match (replacing <code>JSON.stringify</code>) and the validator additions.</li>
+          </ul></div>
+          <div class="done"><b>Done when</b>The frontend builds against the package, the v1 parity test passes, and the condition and formula evaluators have property tests.</div>
+        </div>
+        <div class="phase">
+          <div class="ph-id"><b>Phase 1 · M</b><strong>Version spine and read API</strong><span class="badge">after 0</span></div>
+          <div><ul>
+            <li>Tables <code>workflow_*</code> plus the process <code>wf_*</code> tables, with composite FKs and the immutability trigger.</li>
+            <li>An importer that loads seed v1 from today's definition into rows.</li>
+            <li>Cerbos resource <code>workflow</code>, the <code>workflow.publish</code> permission, and <code>GET</code> endpoints.</li>
+            <li>The frontend drops <code>/workflows</code> from <code>VITE_MOCKED_PATHS</code>.</li>
+          </ul></div>
+          <div class="done"><b>Done when</b>The admin screens load v1 from Postgres, and a hand-written cross-version reference is refused by the database.</div>
+        </div>
+        <div class="phase">
+          <div class="ph-id"><b>Phase 2 · M–L</b><strong>Builder persistence and publish</strong><span class="badge">after 1</span></div>
+          <div><ul>
+            <li>Draft copy, the <code>/draft/ops</code> batch endpoint with <code>lockVersion</code>, <code>workflow_change_log</code>, <code>wf_references</code>.</li>
+            <li>Validate, publish, diff and where-used.</li>
+            <li>The publish sheet shows server issues with deep links.</li>
+          </ul></div>
+          <div class="done"><b>Done when</b>An admin publishes v2 from the UI, v1 loans stay on v1, two people editing get a clean 409 instead of lost work, and a published row cannot be updated.</div>
+        </div>
+        <div class="phase">
+          <div class="ph-id"><b>Phase 3 · L</b><strong>Runtime core</strong><span class="badge">after 2</span></div>
+          <div><ul>
+            <li>Loans pin a version; <code>stage_key</code> and <code>status_key</code> replace the enum; <code>loan_assignments</code> replaces the four role columns.</li>
+            <li><code>loan_transitions</code>, <code>loan_step_states</code> and events, outcomes, gates with overrides, overlays.</li>
+            <li><code>GET /loans/:id/view</code> with server-side access and masking; Cerbos <code>workflow_act</code>.</li>
+          </ul></div>
+          <div class="done"><b>Done when</b>A loan moves from Pre-Approval to Closing on v1 through the API alone, an unmet gate returns 409 with reasons, and a Loan Officer's response never contains <code>buy_rate</code>.</div>
+        </div>
+        <div class="phase">
+          <div class="ph-id"><b>Phase 4 · L</b><strong>Dynamic data and layout</strong><span class="badge">after 3</span></div>
+          <div><ul>
+            <li><code>wf_fields</code> in full (the 143 workbook fields imported), option sets, collections (guarantors, appraisers, title, escrow, insurance, legal), computed fields, parameters.</li>
+            <li>Forms, sections, tabs, blocks and column sets; <code>loan_field_values</code> and history; PII encryption.</li>
+            <li>The frontend renders the record from the view model; <code>src/config/loan-form</code> is deleted.</li>
+          </ul></div>
+          <div class="done"><b>Done when</b>An admin adds a field, places it on a tab and publishes, and it shows and saves on new loans with no deploy. LTC recomputes when the budget changes.</div>
+        </div>
+        <div class="phase">
+          <div class="ph-id"><b>Phase 5 · M–L</b><strong>Documents and needs list</strong><span class="badge">after 3 · parallel with 4</span></div>
+          <div><ul>
+            <li>Requirement types and rules, generation with reasons, regeneration as a diff, removed-with-reason items surviving regeneration.</li>
+            <li>Upload into requirements through the existing S3 presign; review roles; findings.</li>
+          </ul></div>
+          <div class="done"><b>Done when</b>Every generated item names its rule, and a guarantor added later gets their own ID and authorisation items automatically.</div>
+        </div>
+        <div class="phase">
+          <div class="ph-id"><b>Phase 6 · L</b><strong>Automations, communications, timers</strong><span class="badge">after 4 and 5</span></div>
+          <div><ul>
+            <li>The server-side automation runner (in-transaction internal actions, outbox external actions, <code>loan_automation_runs</code>).</li>
+            <li>Persisted prompts, SES-sent templates, generated documents (LOI), in-app notifications.</li>
+            <li><code>loan_timers</code> with a <code>workflow.timers_due</code> job; SLAs, due dates and milestones; the hard-coded side-effect <code>switch</code> is removed.</li>
+          </ul></div>
+          <div class="done"><b>Done when</b>"LOI signed" stamps the status, adds requirements, starts the milestone and prompts the email from configuration alone, and replaying the event changes nothing.</div>
+        </div>
+        <div class="phase">
+          <div class="ph-id"><b>Phase 7 · M</b><strong>Simulator, migration, hardening</strong><span class="badge">last</span></div>
+          <div><ul>
+            <li>A server-side simulate endpoint and <code>wf_assertions</code> as publish gates.</li>
+            <li>In-flight migration with a dry run.</li>
+            <li>Reporting views (a dimension pivot generated at publish), load tests on the view model, observability for automation failures.</li>
+          </ul></div>
+          <div class="done"><b>Done when</b>A migration moves loans from v3 to v4 and lists every loan it refused with the reason, and the view model stays under 50 ms at p95 for a 200-field loan.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14 MIGRATION -->
+    <section id="migration">
+      <span class="sec-num">14</span>
+      <h2>Getting there from what exists</h2>
+      <p class="sub">No big-bang rewrite. Each mock path switches to the real API when its phase lands.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Today</th><th>Becomes</th><th>When</th></tr></thead>
+          <tbody>
+            <tr><td><code>seed-definition.ts</code> (v1: 6 stages, 22 steps, 11 fields, 2 forms, 2 templates)</td><td>Imported into rows as version 1 of <code>bridge_lending</code>. The parity test keeps running against the compiled document</td><td>Phase 1</td></tr>
+            <tr><td>Workbook: 75 tasks, 143 fields, 22 sections, 5 tabs, 9 form roles, timeline rules, 30-item needs template</td><td>Merged into v2 by an importer, with substages as <code>wf_steps.substage</code>, <code>statusAfterTask</code> as outcomes and automations, and <code>pair()</code> fields as estimate–final pairs. Every <code>assumed</code> field becomes <code>is_assumption</code></td><td>Phases 4–6</td></tr>
+            <tr><td>Backend <code>loan_stage</code> enum, transition table, trigger <code>LC001–LC005</code>, stage lists in Cerbos policies</td><td>Expand: add <code>stage_key</code> and <code>status_key</code>, and a new trigger that requires a <code>loan_transitions</code> row. Contract: drop the enum and the old CHECKs under a <code>migration:allow-destructive</code> waiver. If no production loans exist yet, do it in one step</td><td>Phase 3</td></tr>
+            <tr><td><code>loan_officer_id</code>, <code>processor_id</code>, <code>underwriter_id</code>, <code>closer_id</code></td><td><code>loan_assignments</code> by workflow role, with Cerbos derived roles rewritten over it</td><td>Phase 3</td></tr>
+            <tr><td>Frontend <code>VITE_MOCKED_PATHS=/dashboard,/loans,/notifications,/workflows,/team</code></td><td><code>/workflows</code> and <code>/team</code> first, then <code>/loans</code>, then the rest</td><td>Phases 1 and 3</td></tr>
+            <tr><td>Client-asserted <code>asRole</code> and <code>stage</code>; the role switcher</td><td>Server-derived roles; the switcher becomes "Preview as" in the simulator for admins</td><td>Phase 3</td></tr>
+            <tr><td><code>mailto:</code> prompts</td><td>Persisted prompts with a Send button through SES; <code>mailto:</code> stays as a fallback</td><td>Phase 6</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 15 DECISIONS -->
+    <section id="decisions">
+      <span class="sec-num">15</span>
+      <h2>Decisions needed</h2>
+      <p class="sub">Each has a recommendation. The first three should be settled before Phase 1 starts.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Decision</th><th>Recommendation</th><th>Why, and the alternative</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>How a version is stored</td><td><b>Normalised authoring tables plus a compiled snapshot</b></td><td>Real foreign keys, "where used", per-edit audit and concurrent editing. The alternative, one JSONB document per version, is quicker to build but has no referential integrity and makes every save a whole-document overwrite.</td></tr>
+            <tr><td>2</td><td>Merge the workbook into the engine</td><td><b>Yes, one model</b></td><td>Two access models and two task lists already disagree (for example <code>locked</code> and <code>upcoming</code> exist only in the workbook). Keeping both doubles every later phase.</td></tr>
+            <tr><td>3</td><td>Retire the backend's fixed loan model</td><td><b>Yes; in one step if there is no production data</b></td><td>The enum, triggers and policy stage lists cannot express admin-defined stages. Expand and contract is the safe path once real loans exist.</td></tr>
+            <tr><td>4</td><td>Where field access is enforced</td><td><b>Engine plus materialised table, with actions in Cerbos</b></td><td>A Cerbos call per field (about 200 per view) is too slow, so field access is data-driven and audited. This needs a written exception to "never hand-roll permissions" in <code>ARCHITECTURE.md</code>.</td></tr>
+            <tr><td>5</td><td>How the shared engine is distributed</td><td><b>Private package on GitHub Packages</b></td><td>The repos are separate. A monorepo is the alternative, and git subtree drifts. Compiled documents record <code>engine_version</code>, and the backend refuses an incompatible major version.</td></tr>
+            <tr><td>6</td><td>Split publish from edit</td><td><b>Add <code>workflow.publish</code> (MFA)</b></td><td>Publishing changes every new loan; editing a draft changes nothing. Give the two capabilities to different people.</td></tr>
+            <tr><td>7</td><td>Email sending</td><td><b>Per template: prompt or automatic</b></td><td>Keeps today's "a person sends it" behaviour, and allows routine emails such as reminders to go out automatically through SES with a log.</td></tr>
+            <tr><td>8</td><td>Document generation (LOI, term sheet)</td><td><b>DOCX templates rendered to PDF by a worker; Lightning Docs stays an integration</b></td><td>Templates stay editable by admins. The rendering library is a later choice.</td></tr>
+            <tr><td>9</td><td>One workflow or several</td><td><b>One now; the schema allows more</b></td><td>Permutations are handled by conditions. Add a selector only when a journey truly differs.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 16 GLOSSARY -->
+    <section id="glossary">
+      <span class="sec-num">16</span>
+      <h2>Glossary</h2>
+      <div class="tbl-wrap">
+        <table>
+          <tbody>
+            <tr><td class="k">Definition</td><td>A named workflow, such as Bridge lending. Holds versions.</td></tr>
+            <tr><td class="k">Version</td><td>One numbered state of a definition: a draft, or published and sealed. Loans pin one.</td></tr>
+            <tr><td class="k">Compiled document</td><td>The sealed JSON form of a published version that the engine runs. Cached by version id.</td></tr>
+            <tr><td class="k">Key</td><td>A stable machine name that survives across versions (<code>credit-memo</code>). Ids change between versions; keys don't.</td></tr>
+            <tr><td class="k">Stage / status</td><td>A phase of the journey / the position inside it, ranked for progress.</td></tr>
+            <tr><td class="k">Overlay</td><td>A state alongside any stage (On-Hold, Withdrawn) that doesn't replace it.</td></tr>
+            <tr><td class="k">Transition</td><td>A legal move between stages or statuses: advance, rewind, branch or exit, optionally behind a gate.</td></tr>
+            <tr><td class="k">Step / outcome</td><td>Work inside a stage / how a decision ended, which can set a status or take a transition.</td></tr>
+            <tr><td class="k">Gate</td><td>The conditions to enter a stage, each with who is responsible and whether it can be overridden.</td></tr>
+            <tr><td class="k">Condition</td><td>A JSON tree of rules over fields and facts. One language used everywhere.</td></tr>
+            <tr><td class="k">Fact</td><td>A derived value the engine knows, such as <code>needs.open</code> or <code>loan.days_in_status</code>.</td></tr>
+            <tr><td class="k">Dimension</td><td>A field that describes the loan's profile (program, transaction type) and drives permutations.</td></tr>
+            <tr><td class="k">Parameter</td><td>A named constant with conditional variants, such as <code>ltv_max</code>.</td></tr>
+            <tr><td class="k">Collection</td><td>A repeating group on a loan: guarantors, appraisers, properties.</td></tr>
+            <tr><td class="k">Section / block / tab</td><td>A placement of fields / an item in a tab (section or widget) / a page of the loan record.</td></tr>
+            <tr><td class="k">Requirement</td><td>An item on a loan's needs list, created by a rule or by hand, filled by documents.</td></tr>
+            <tr><td class="k">Automation</td><td>When a trigger fires and a condition holds, run actions from the registry.</td></tr>
+            <tr><td class="k">Prompt</td><td>A persisted "please send this email" for a person, created by an automation.</td></tr>
+            <tr><td class="k">Effective access</td><td>Role × stage × field → hidden, view, mask or edit, expanded at publish.</td></tr>
+            <tr><td class="k">Assertion</td><td>A business-language test that must pass before publishing.</td></tr>
+            <tr><td class="k">Migration</td><td>Moving in-flight loans from one version to another, with a dry run and reasons for refusals.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Sources: <code>monacle-os-frontend</code> (merged PR #2 admin workflow, <code>src/lib/workflow</code>, <code>src/config/loan-form</code>), <code>monacle-os-backend</code> (commit d581837: schema, migrations 0000–0008, Cerbos policies, <code>ARCHITECTURE.md</code>), and <code>monocle-os-docs</code> (14-dynamic-workflow, 17-workflow-builder-plan, 08-database). The UI mockups show example data only.
+    </footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  var STD = 'std';
+  // [name, type, constraints, note]
+  var AREAS = [
+    { id: 'spine', title: 'Version spine', blurb: 'Definitions, versions, validation, the draft log, role bindings and migrations.', tables: [
+      { n: 'workflow_definitions', p: 'One row per workflow. Spreo runs one: Bridge lending.', c: [
+        ['id','uuid','PK','UUIDv7'], ['key','text','NN · UK','machine name, e.g. bridge_lending'], ['name','text','NN',''], ['description','text','',''],
+        ['is_default','boolean','NN · default false','partial unique: one default'], ['created_by','uuid','FK users',''], ['created_at','timestamptz','NN',''], ['updated_at','timestamptz','NN',''], ['archived_at','timestamptz','','']
+      ]},
+      { n: 'workflow_versions', p: 'A draft or a sealed published version. Loans point here.', c: [
+        ['id','uuid','PK',''], ['definition_id','uuid','NN · FK workflow_definitions',''], ['number','integer','NN','UNIQUE (definition_id, number)'],
+        ['status','text','NN','draft · validating · published · retired'], ['based_on_version_id','uuid','FK workflow_versions','copied from'],
+        ['title','text','','short name of the change'], ['change_note','text','',''], ['engine_version','text','NN','semver of @monacle/workflow-engine'],
+        ['compiled','jsonb','','sealed runtime document; NULL while draft'], ['compiled_hash','text','','sha256 of compiled'], ['last_validation_id','uuid','FK workflow_validations',''],
+        ['lock_version','integer','NN · default 1','optimistic lock for draft edits'], ['created_by','uuid','FK users',''], ['created_at','timestamptz','NN',''],
+        ['published_by','uuid','FK users',''], ['published_at','timestamptz','',''], ['retired_at','timestamptz','','']
+      ], note: 'CHECK: status = published requires compiled, compiled_hash, published_by, published_at and last_validation_id. Partial unique: one row per definition WHERE status IN (draft, validating).' },
+      { n: 'workflow_validations', p: 'Each validator run against a version.', c: [
+        ['id','uuid','PK',''], ['version_id','uuid','NN · FK workflow_versions',''], ['result','text','NN','pass · pass_with_warnings · fail'],
+        ['error_count','integer','NN',''], ['warning_count','integer','NN',''], ['engine_version','text','NN',''], ['ran_by','uuid','FK users',''], ['ran_at','timestamptz','NN',''], ['duration_ms','integer','','']
+      ]},
+      { n: 'workflow_validation_findings', p: 'What a run found, linked back to the thing to fix.', c: [
+        ['id','uuid','PK',''], ['validation_id','uuid','NN · FK workflow_validations',''], ['severity','text','NN','error · warning'], ['code','text','NN','e.g. step.required_not_editable'],
+        ['message','text','NN',''], ['target_type','text','','stage · step · field · automation …'], ['target_key','text','',''], ['path','text','','deep link into the builder'],
+        ['waived_by','uuid','FK users',''], ['waived_at','timestamptz','',''], ['waive_reason','text','','']
+      ], note: 'CHECK: only warnings can be waived, and a waiver needs a reason.' },
+      { n: 'workflow_change_log', p: 'Append-only. Every draft edit as a typed op: history, undo and audit.', c: [
+        ['id','uuid','PK',''], ['version_id','uuid','NN · FK workflow_versions',''], ['op','text','NN','add_step · move_step · set_access …'], ['target_type','text','NN',''],
+        ['target_key','text','',''], ['before','jsonb','',''], ['after','jsonb','',''], ['actor_user_id','uuid','FK users',''], ['request_id','text','',''], ['at','timestamptz','NN · default now()','']
+      ]},
+      { n: 'workflow_role_bindings', p: 'Live, not versioned. Which platform role (Roles & permissions) acts as which workflow role.', c: [
+        ['definition_id','uuid','PK · FK workflow_definitions',''], ['workflow_role_key','text','PK','e.g. internal_underwrite'], ['platform_role_key','text','PK · FK roles.key','e.g. underwriter'],
+        ['created_by','uuid','FK users',''], ['created_at','timestamptz','NN','']
+      ]},
+      { n: 'workflow_migrations', p: 'Moving in-flight loans between versions.', c: [
+        ['id','uuid','PK',''], ['definition_id','uuid','NN · FK',''], ['from_version_id','uuid','NN · FK workflow_versions',''], ['to_version_id','uuid','NN · FK workflow_versions',''],
+        ['mapping','jsonb','NN','renamed or removed stage, status and step keys'], ['dry_run','boolean','NN',''], ['status','text','NN','planned · running · done · failed'],
+        ['moved_count','integer','',''], ['refused_count','integer','',''], ['created_by','uuid','FK users',''], ['started_at','timestamptz','',''], ['finished_at','timestamptz','','']
+      ]},
+      { n: 'workflow_migration_loans', p: 'Per loan: moved, or refused with the reason.', c: [
+        ['migration_id','uuid','PK · FK workflow_migrations',''], ['loan_id','uuid','PK · FK loans',''], ['outcome','text','NN','moved · refused · skipped'],
+        ['reason','text','',''], ['from_stage_key','text','',''], ['to_stage_key','text','','']
+      ]}
+    ]},
+    { id: 'process', title: 'Process', blurb: 'Roles, stages, statuses, transitions, overlays, steps, outcomes, gates and automations.', tables: [
+      { n: 'wf_roles', s: 1, p: 'Who does the work in this workflow.', c: [
+        ['label','text','NN',''], ['tone','text','NN','sky · lavender · amber · peach · mint · rose · brand · neutral'], ['description','text','',''],
+        ['works_loans','boolean','NN','false for configuration roles such as Admin'], ['parent_role_id','uuid','FK (id, version_id)','includes: CM team lead acts as Client Mgmt']
+      ]},
+      { n: 'wf_stages', s: 1, p: 'Phases of the journey, in ordinal order.', c: [
+        ['label','text','NN',''], ['short_label','text','NN',''], ['client_label','text','','wording the borrower sees'], ['tone','text','NN',''], ['icon','text','NN','from the icon registry'],
+        ['owner_role_id','uuid','NN · FK wf_roles',''], ['action_label','text','','NULL = the journey ends here'], ['action_role_id','uuid','FK wf_roles','who takes the advance'],
+        ['sla_days','integer','',''], ['description','text','','']
+      ]},
+      { n: 'wf_statuses', s: 1, p: 'Positions inside a stage. Keys are unique per stage.', c: [
+        ['stage_id','uuid','NN · FK wf_stages',''], ['label','text','NN',''], ['client_label','text','',''], ['tone','text','NN','info · warning · success · danger · neutral'],
+        ['rank','integer','NN','progress inside the stage; ties allowed'], ['is_entry','boolean','NN','exactly one per stage (partial unique)'], ['outcome','text','','approved · declined · NULL'], ['sla_days','integer','','']
+      ], note: 'UNIQUE (version_id, stage_id, key) replaces the default UNIQUE (version_id, key): the two review stages reuse status keys.' },
+      { n: 'wf_transitions', s: 1, p: 'Every legal move, each optionally behind a gate.', c: [
+        ['kind','text','NN','advance · rewind · branch · exit'], ['from_stage_id','uuid','NN · FK wf_stages',''], ['from_status_id','uuid','FK wf_statuses','NULL = any status'],
+        ['to_stage_id','uuid','NN · FK wf_stages',''], ['to_status_id','uuid','FK wf_statuses','NULL = entry status'], ['label','text','NN','button text'],
+        ['gate_id','uuid','FK wf_gates',''], ['requires_note','boolean','NN',''], ['allows_override','boolean','NN',''], ['override_role_id','uuid','FK wf_roles','']
+      ]},
+      { n: 'wf_overlays', s: 1, p: 'States alongside a stage: On-Hold, Withdrawn, Declined.', c: [
+        ['label','text','NN',''], ['tone','text','NN',''], ['blocks_progress','boolean','NN',''], ['leaves_pipeline','boolean','NN',''], ['requires_reason','boolean','NN',''],
+        ['allowed_stage_keys','jsonb','','NULL = every stage'], ['role_id','uuid','FK wf_roles','who may place it']
+      ]},
+      { n: 'wf_steps', s: 1, p: 'Work inside a stage. Merges the 22 engine steps and the 75 workbook tasks.', c: [
+        ['stage_id','uuid','NN · FK wf_stages',''], ['title','text','NN',''], ['description','text','',''],
+        ['kind','text','NN','task · form · review · decision · documents · upload · signature · email · event · system'], ['substage','text','','e.g. Credit Review, LOI Out'],
+        ['role_id','uuid','NN · FK wf_roles','owner'], ['assignee_rule','text','NN','stage_owner · role · stage_entry_actor · collection_owner'],
+        ['done_when','jsonb','NN','Condition, or {"manual": true}'], ['show_if','jsonb','','Condition'], ['form_id','uuid','FK wf_forms',''], ['template_id','uuid','FK wf_templates','email steps'],
+        ['requirement_type_id','uuid','FK wf_requirement_types','upload and documents steps'], ['per_collection_id','uuid','FK wf_collections','repeat per guarantor'],
+        ['blocking','boolean','NN','must be done before the stage can be left'], ['due_rule','jsonb','','{anchor, offset_days}'], ['stamps_field_id','uuid','FK wf_fields','timestamp written on completion'],
+        ['channels','jsonb','','email · docusign · portal · toggle · upload · api'], ['recipients','text','','none · pick · loan_officer · role'], ['allow_reopen','boolean','NN',''], ['detail','jsonb','','what the task line shows']
+      ]},
+      { n: 'wf_step_outcomes', s: 1, p: 'How a decision or review ended, and what that does.', c: [
+        ['step_id','uuid','NN · FK wf_steps',''], ['label','text','NN','Approved · Update requested …'], ['tone','text','NN',''],
+        ['sets_status_id','uuid','FK wf_statuses',''], ['takes_transition_id','uuid','FK wf_transitions',''], ['requires_note','boolean','NN','']
+      ]},
+      { n: 'wf_step_dependencies', p: 'Optional ordering between steps in the same version.', c: [
+        ['version_id','uuid','PK · FK',''], ['step_id','uuid','PK · FK wf_steps',''], ['depends_on_step_id','uuid','PK · FK wf_steps',''], ['kind','text','NN','blocks · suggests']
+      ]},
+      { n: 'wf_gates', s: 1, p: 'The entry gate of a stage, or of one transition.', c: [
+        ['stage_id','uuid','FK wf_stages','gate into this stage'], ['transition_id','uuid','FK wf_transitions','or into one transition'], ['mode','text','NN','all · any'], ['label','text','','']
+      ], note: 'CHECK: exactly one of stage_id or transition_id is set. On-Hold is always checked first, implicitly.' },
+      { n: 'wf_gate_conditions', s: 1, p: 'One line of a gate.', c: [
+        ['gate_id','uuid','NN · FK wf_gates',''], ['label','text','NN','placeholders {ltv} {max} {min} {status}'], ['check','jsonb','NN','Condition'],
+        ['responsible_role_id','uuid','FK wf_roles',''], ['severity','text','NN','block · warn'], ['expand_open','boolean','NN','list each open item'],
+        ['unmet_status','jsonb','','{label, tone}'], ['show_status','boolean','NN',''], ['overridable','boolean','NN',''], ['override_role_id','uuid','FK wf_roles',''], ['override_requires_note','boolean','NN','']
+      ]},
+      { n: 'wf_automations', s: 1, p: 'When, if, then.', c: [
+        ['name','text','NN',''], ['scope_type','text','NN','global · stage · step (where the builder lists it)'], ['scope_key','text','',''],
+        ['trigger_type','text','NN','loan_created · stage_entered · stage_exited · status_changed · step_completed · step_outcome · field_changed · requirement_state_changed · document_received · signature_completed · finding_raised · finding_cleared · collection_item_added · timer_elapsed'],
+        ['trigger_params','jsonb','NN','stage, status, step, field … keys'], ['condition','jsonb','','Condition'], ['enabled','boolean','NN',''], ['run_mode','text','NN','in_transaction · after_commit']
+      ]},
+      { n: 'wf_automation_actions', s: 1, p: 'Ordered actions of an automation.', c: [
+        ['automation_id','uuid','NN · FK wf_automations',''],
+        ['action_type','text','NN','set_status · take_transition · set_field · add_requirement · waive_requirement · create_task · assign_role · prompt_email · send_email · generate_document · request_signature · notify_role · start_timer · cancel_timer · call_integration'],
+        ['params','jsonb','NN','validated per action type'], ['on_error','text','NN','stop · continue']
+      ]}
+    ]},
+    { id: 'data', title: 'Data and formulas', blurb: 'Fields, options, repeating groups, formulas, parameters, saved conditions and tests.', tables: [
+      { n: 'wf_option_sets', s: 1, p: 'Named option lists for select fields.', c: [ ['label','text','NN',''], ['description','text','',''] ]},
+      { n: 'wf_option_values', s: 1, p: 'One option.', c: [
+        ['option_set_id','uuid','NN · FK wf_option_sets',''], ['label','text','NN',''], ['client_label','text','',''], ['active','boolean','NN','']
+      ], note: 'key is the stored value (purchase, cash_out_refi …).' },
+      { n: 'wf_collections', s: 1, p: 'Repeating groups: guarantors, appraisers, properties, title, escrow, insurance, legal.', c: [
+        ['label','text','NN',''], ['item_noun','text','NN','guarantor'], ['min_items','integer','',''], ['max_items','integer','',''],
+        ['has_primary','boolean','NN',''], ['links_to','text','NN','contact · none'], ['show_if','jsonb','','']
+      ]},
+      { n: 'wf_fields', s: 1, p: 'Every fact a loan can hold.', c: [
+        ['label','text','NN',''],
+        ['type','text','NN','text · long_text · email · phone · integer · number · currency · percent · date · datetime · boolean · select · multi_select · address · contact_ref · user_ref · file · timestamp'],
+        ['storage','text','NN','core · value · computed · stamp'], ['core_column','text','','loans column when storage = core'], ['collection_id','uuid','FK wf_collections','field of a repeating group'],
+        ['catalogue_group','text','NN',''], ['option_set_id','uuid','FK wf_option_sets',''], ['unit','text','',''], ['help','text','',''], ['placeholder','text','',''],
+        ['mask','text','NN','none · last4 · full'], ['precision','integer','',''], ['validation','jsonb','','{min, max, minLength, maxLength, pattern, future}'],
+        ['required_when','jsonb','','Condition'], ['show_when','jsonb','','Condition'], ['opens_at_stage_id','uuid','FK wf_stages','entered from this stage'], ['locks_at_stage_id','uuid','FK wf_stages',''],
+        ['estimate_of_field_id','uuid','FK wf_fields','final value of an estimate'], ['formula','jsonb','','storage = computed'], ['stamped_by','jsonb','','{step} or {status}'],
+        ['is_dimension','boolean','NN','drives permutations'], ['pii','boolean','NN','encrypted at rest'], ['default_value','jsonb','',''], ['source_note','text','','e.g. Data sheet row 42'],
+        ['is_assumption','boolean','NN',''], ['assumption_note','text','','']
+      ], note: 'CHECK: storage = core requires core_column; storage = computed requires formula; type = select requires option_set_id.' },
+      { n: 'wf_field_dependencies', p: 'Derived on save. Formula inputs, for ordering and cycle checks.', c: [
+        ['version_id','uuid','PK',''], ['field_id','uuid','PK · FK wf_fields',''], ['depends_on_field_id','uuid','PK · FK wf_fields','']
+      ]},
+      { n: 'wf_parameters', s: 1, p: 'Named policy constants.', c: [
+        ['label','text','NN','LTV max'], ['type','text','NN','number · percent · currency · integer · text'], ['default_value','jsonb','NN',''], ['unit','text','','']
+      ]},
+      { n: 'wf_parameter_values', s: 1, p: 'Variants of a parameter. The first matching row wins.', c: [
+        ['parameter_id','uuid','NN · FK wf_parameters',''], ['condition','jsonb','NN','Condition'], ['value','jsonb','NN','']
+      ]},
+      { n: 'wf_conditions', s: 1, p: 'Saved, named conditions, referenced as {"ref": key}.', c: [
+        ['name','text','NN','Is construction'], ['description','text','',''], ['expression','jsonb','NN','Condition']
+      ]},
+      { n: 'wf_references', p: 'Derived. The "where used" index, rebuilt on every draft save.', c: [
+        ['version_id','uuid','NN · FK',''], ['source_type','text','NN',''], ['source_key','text','NN',''], ['target_type','text','NN',''], ['target_key','text','NN','']
+      ], note: 'Index (version_id, target_type, target_key). Drives delete-safety and validation.' },
+      { n: 'wf_assertions', s: 1, p: 'Publish-blocking tests in business language.', c: [
+        ['description','text','NN','A Loan Officer never sees buy_rate'], ['profile','jsonb','NN','sample loan values'], ['role_key','text','NN',''], ['stage_key','text','NN',''], ['expect','jsonb','NN','{field access, steps, gate, requirements}']
+      ]}
+    ]},
+    { id: 'layout', title: 'Layout', blurb: 'Forms, sections, tabs, blocks and the columns of lists and headers.', tables: [
+      { n: 'wf_forms', s: 1, p: 'A form attached to a step.', c: [ ['name','text','NN',''], ['description','text','',''], ['submit_label','text','',''] ]},
+      { n: 'wf_sections', s: 1, p: 'A placement of fields, reused by forms and tabs.', c: [
+        ['title','text','NN',''], ['description','text','',''], ['icon','text','',''], ['layout','text','NN','fields · comparison · collection · milestones · checklist'],
+        ['columns','integer','NN · default 2',''], ['collection_id','uuid','FK wf_collections','layout = collection'], ['show_if','jsonb','','']
+      ]},
+      { n: 'wf_section_items', s: 1, p: 'One line of a section.', c: [
+        ['section_id','uuid','NN · FK wf_sections',''], ['item_type','text','NN','field · comparison_row · note · divider'], ['field_id','uuid','FK wf_fields',''],
+        ['estimate_field_id','uuid','FK wf_fields','comparison_row'], ['final_field_id','uuid','FK wf_fields','comparison_row'], ['label','text','',''], ['width','text','NN','half · full'], ['show_if','jsonb','','']
+      ]},
+      { n: 'wf_form_sections', p: 'Which sections make up a form.', c: [
+        ['version_id','uuid','PK',''], ['form_id','uuid','PK · FK wf_forms',''], ['section_id','uuid','PK · FK wf_sections',''], ['ordinal','integer','NN','']
+      ]},
+      { n: 'wf_tabs', s: 1, p: 'The loan record’s tab strip.', c: [
+        ['label','text','NN',''], ['icon','text','',''], ['tone','text','',''], ['show_if','jsonb','',''], ['badge','jsonb','','e.g. count of open requirements'], ['is_default','boolean','NN','']
+      ]},
+      { n: 'wf_tab_blocks', s: 1, p: 'Ordered content of a tab.', c: [
+        ['tab_id','uuid','NN · FK wf_tabs',''], ['region','text','NN','main · rail · header'], ['block_type','text','NN','section · widget'], ['section_id','uuid','FK wf_sections',''],
+        ['widget_key','text','','workflow_tasks · gate_panel · needs_list · documents · findings · guarantors · metrics · milestones · messages · audit_trail · loan_terms'],
+        ['widget_config','jsonb','',''], ['show_if','jsonb','','']
+      ]},
+      { n: 'wf_column_sets', s: 1, p: 'Columns of the pipeline table, the loan header, the mobile card and exports.', c: [
+        ['label','text','NN',''], ['surface','text','NN','pipeline_table · loan_header · mobile_card · export']
+      ]},
+      { n: 'wf_column_set_items', s: 1, p: 'One column.', c: [
+        ['column_set_id','uuid','NN · FK wf_column_sets',''], ['source','text','NN','field · fact'], ['source_key','text','NN',''], ['label','text','',''], ['width','text','','']
+      ]}
+    ]},
+    { id: 'access', title: 'Access', blurb: 'Role × stage defaults, overrides, action grants, and the materialised result.', tables: [
+      { n: 'wf_access_defaults', p: 'The default for a role at a stage.', c: [
+        ['version_id','uuid','PK',''], ['role_id','uuid','PK · FK wf_roles',''], ['stage_id','uuid','PK · FK wf_stages',''], ['access','text','NN','hidden · view · mask · edit']
+      ]},
+      { n: 'wf_access_rules', s: 1, p: 'Overrides on a field, section, tab or collection.', c: [
+        ['target_type','text','NN','field · section · tab · collection'], ['target_key','text','NN',''], ['role_id','uuid','NN · FK wf_roles',''],
+        ['stage_id','uuid','FK wf_stages','NULL = every stage'], ['access','text','NN','hidden · view · mask · edit'], ['condition','jsonb','','only when …'], ['note','text','',''], ['is_assumption','boolean','NN','']
+      ]},
+      { n: 'wf_action_grants', s: 1, p: 'Which workflow roles may take which workflow actions.', c: [
+        ['role_id','uuid','NN · FK wf_roles',''],
+        ['action','text','NN','complete_step · reopen_step · advance · rewind · set_status · override_gate · place_overlay · remove_overlay · reassign · add_requirement · waive_requirement · review_document · raise_finding · clear_finding · edit_collection · send_template'],
+        ['stage_id','uuid','FK wf_stages','NULL = any stage'], ['target_key','text','','a specific step, requirement or template'], ['condition','jsonb','','']
+      ]},
+      { n: 'wf_effective_access', p: 'Materialised at publish and read-only. The hot-path lookup (about 9k rows per version).', c: [
+        ['version_id','uuid','PK · FK workflow_versions',''], ['role_key','text','PK',''], ['stage_key','text','PK',''], ['field_key','text','PK',''], ['access','text','NN',''], ['source','text','NN','which rule won, for the explorer']
+      ]}
+    ]},
+    { id: 'docs', title: 'Documents and communications', blurb: 'What can be asked for, the rules that ask for it, reviews, templates and milestones.', tables: [
+      { n: 'wf_requirement_types', s: 1, p: 'The catalogue of things Spreo can ask for.', c: [
+        ['label','text','NN',''], ['client_label','text','',''], ['category_key','text','NN','sponsor · property · transaction · closing (option set)'], ['document_category','text','NN','maps to documents.category'],
+        ['per_collection_id','uuid','FK wf_collections','one per guarantor'], ['borrower_facing','boolean','NN',''], ['internal_only','boolean','NN',''], ['locked_to_borrower','boolean','NN',''],
+        ['validity_days','integer','','90 for a credit report'], ['accepted_types','jsonb','',''], ['max_bytes','bigint','',''], ['review_roles','jsonb','',''],
+        ['signature_channel','text','NN','none · docusign'], ['default_owner_role_id','uuid','FK wf_roles',''], ['default_due_days','integer','',''], ['source_note','text','','']
+      ]},
+      { n: 'wf_requirement_rules', s: 1, p: 'The rules that turn a loan’s profile into its needs list.', c: [
+        ['name','text','NN',''], ['requirement_type_id','uuid','NN · FK wf_requirement_types',''], ['action','text','NN','add · remove · waive'], ['condition','jsonb','NN',''],
+        ['at_stage_id','uuid','FK wf_stages','NULL = when the list is issued'], ['owner_role_id','uuid','FK wf_roles',''], ['due_days','integer','',''], ['reason_text','text','','']
+      ]},
+      { n: 'wf_review_types', s: 1, p: 'Review layers that raise findings: Internal, Investor (Fortress).', c: [
+        ['label','text','NN',''], ['stage_id','uuid','FK wf_stages',''], ['severities','jsonb','NN','low · medium · high']
+      ]},
+      { n: 'wf_templates', s: 1, p: 'Emails and generated documents.', c: [
+        ['kind','text','NN','email · document · portal_note'], ['name','text','NN',''], ['to_expr','text','','tokens'], ['cc_expr','text','',''], ['bcc_expr','text','',''],
+        ['sender_rule','jsonb','','role · user · fixed address'], ['subject','text','',''], ['body','text','NN','markdown with {{tokens}} and {{#if}} blocks'],
+        ['output_format','text','','pdf · docx (documents)'], ['attachments','jsonb','','requirement keys, generated documents'], ['send_mode','text','NN','prompt · auto'], ['show_if','jsonb','','']
+      ]},
+      { n: 'wf_milestones', s: 1, p: 'Target dates (was timeline rules).', c: [
+        ['label','text','NN','Target appraisal'], ['anchor','jsonb','NN','{type: field · step · status, key}'], ['offset_days','integer','NN','+12'],
+        ['actual','jsonb','','where the actual date comes from'], ['widget_group','text','','funding · appraisal · budget'], ['warn_days','integer','','']
+      ]}
+    ]},
+    { id: 'runtime', title: 'Runtime (per loan)', blurb: 'What the process writes as loans move. Each row records the version it was written under.', tables: [
+      { n: 'loans (changed)', p: 'The existing table, re-pointed at the workflow.', c: [
+        ['workflow_definition_id','uuid','NN · FK','added'], ['workflow_version_id','uuid','NN · FK workflow_versions','added; pinned at intake'], ['stage_key','text','NN','added; replaces the loan_stage enum'],
+        ['status_key','text','NN','added'], ['stage_entered_at','timestamptz','NN','added'], ['status_changed_at','timestamptz','NN','added'],
+        ['overlay_key','text','','added; on_hold · withdrawn …'], ['overlay_since','timestamptz','',''], ['overlay_reason','text','',''], ['overlay_set_by','uuid','FK users',''],
+        ['amount · interest_rate · term_months','numeric …','','kept as core fields'], ['stage (enum) · loan_officer_id · processor_id · underwriter_id · closer_id','—','','retired (contract step)']
+      ], note: 'Index (workflow_version_id, stage_key, status_key) for the pipeline. A new trigger requires a loan_transitions row for every stage or status change.' },
+      { n: 'loan_assignments', p: 'The deal team, by workflow role.', c: [
+        ['id','uuid','PK',''], ['loan_id','uuid','NN · FK loans',''], ['workflow_role_key','text','NN',''], ['user_id','uuid','NN · FK users',''], ['is_primary','boolean','NN',''],
+        ['assigned_by','uuid','FK users',''], ['assigned_at','timestamptz','NN',''], ['ended_at','timestamptz','','']
+      ], note: 'Partial unique (loan_id, workflow_role_key) WHERE is_primary AND ended_at IS NULL.' },
+      { n: 'loan_field_values', p: 'One value per field per loan (per item for collections).', c: [
+        ['loan_id','uuid','NN · FK loans',''], ['field_key','text','NN',''], ['item_id','uuid','FK loan_collection_items','NULL for loan-level fields'], ['value','jsonb','NN','PII: last 4 only'],
+        ['value_text','text','','typed copies for search and reporting'], ['value_number','numeric','',''], ['value_date','date','',''], ['value_bool','boolean','',''],
+        ['ciphertext','text','','PII via FieldEncryptor'], ['set_by','uuid','FK users',''], ['set_at','timestamptz','NN',''], ['set_via','text','NN','user · step · automation · import'], ['version_id','uuid','NN · FK workflow_versions','']
+      ], note: 'UNIQUE (loan_id, field_key, COALESCE(item_id, nil uuid)). Index (field_key, value_text) for dimension filters.' },
+      { n: 'loan_field_history', p: 'Append-only. Who changed what, and why.', c: [
+        ['id','uuid','PK',''], ['loan_id','uuid','NN · FK',''], ['field_key','text','NN',''], ['item_id','uuid','',''], ['old_value','jsonb','','masked for PII'], ['new_value','jsonb','',''],
+        ['changed_by','uuid','FK users',''], ['source','text','NN','user · step · automation · import · migrate'], ['step_key','text','',''], ['automation_key','text','',''], ['request_id','text','',''], ['at','timestamptz','NN','']
+      ]},
+      { n: 'loan_collection_items', p: 'Guarantors, appraisers, properties on a loan.', c: [
+        ['id','uuid','PK',''], ['loan_id','uuid','NN · FK loans',''], ['collection_key','text','NN',''], ['ordinal','integer','NN',''], ['is_primary','boolean','NN',''],
+        ['contact_id','uuid','FK contacts','links a guarantor to the PII-safe contact'], ['created_by','uuid','FK users',''], ['created_at','timestamptz','NN',''], ['removed_at','timestamptz','','']
+      ]},
+      { n: 'loan_step_states', p: 'Current state of each step (per item when repeated).', c: [
+        ['loan_id','uuid','NN · FK loans',''], ['step_key','text','NN',''], ['item_id','uuid','FK loan_collection_items',''], ['state','text','NN','open · done · skipped · not_applicable'],
+        ['outcome_key','text','',''], ['completed_by','uuid','FK users',''], ['completed_at','timestamptz','',''], ['note','text','',''], ['data','jsonb','','recipients, document ids'],
+        ['due_at','timestamptz','',''], ['version_id','uuid','NN','']
+      ], note: 'UNIQUE (loan_id, step_key, COALESCE(item_id, nil uuid)).' },
+      { n: 'loan_step_events', p: 'Append-only. Completed, reopened, skipped.', c: [
+        ['id','uuid','PK',''], ['loan_id','uuid','NN',''], ['step_key','text','NN',''], ['item_id','uuid','',''], ['event','text','NN','completed · reopened · skipped'],
+        ['outcome_key','text','',''], ['actor_user_id','uuid','FK users',''], ['note','text','',''], ['request_id','text','',''], ['at','timestamptz','NN','']
+      ]},
+      { n: 'loan_transitions', p: 'Append-only. Every stage, status and overlay change (the audit trail).', c: [
+        ['id','uuid','PK',''], ['loan_id','uuid','NN · FK loans',''], ['kind','text','NN','create · advance · rewind · status · overlay_on · overlay_off · migrate'], ['transition_key','text','',''],
+        ['from_stage_key','text','',''], ['from_status_key','text','',''], ['to_stage_key','text','NN',''], ['to_status_key','text','NN',''], ['actor_user_id','uuid','FK users',''],
+        ['acting_role_key','text','',''], ['reason','text','',''], ['automation_key','text','',''], ['request_id','text','',''], ['version_id','uuid','NN',''], ['at','timestamptz','NN','']
+      ]},
+      { n: 'loan_gate_overrides', p: 'A gate condition passed by a person, with the reason.', c: [
+        ['id','uuid','PK',''], ['loan_id','uuid','NN · FK loans',''], ['transition_id','uuid','NN · FK loan_transitions',''], ['condition_key','text','NN',''],
+        ['reason','text','NN','≥ 10 characters'], ['actor_user_id','uuid','NN · FK users',''], ['cerbos_call_id','text','',''], ['at','timestamptz','NN','']
+      ]},
+      { n: 'loan_requirements', p: 'The needs list.', c: [
+        ['id','uuid','PK',''], ['loan_id','uuid','NN · FK loans',''], ['requirement_key','text','NN',''], ['item_id','uuid','FK loan_collection_items','per guarantor'], ['label','text','NN','snapshot'],
+        ['category_key','text','NN',''], ['state','text','NN','requested · received · in_review · cleared · waived'], ['owner_user_id','uuid','FK users',''], ['owner_role_key','text','',''],
+        ['source','text','NN','rule · manual · automation'], ['rule_key','text','','which rule added it'], ['requested_at','timestamptz','NN',''], ['due_at','timestamptz','',''],
+        ['received_at','timestamptz','',''], ['cleared_at','timestamptz','',''], ['cleared_by','uuid','FK users',''], ['waived_reason','text','',''],
+        ['removed_at','timestamptz','',''], ['removed_reason','text','','survives regeneration'], ['version_id','uuid','NN','']
+      ]},
+      { n: 'loan_requirement_events', p: 'Append-only. State changes.', c: [
+        ['id','uuid','PK',''], ['requirement_id','uuid','NN · FK',''], ['from_state','text','',''], ['to_state','text','NN',''], ['actor_user_id','uuid','',''], ['note','text','',''], ['request_id','text','',''], ['at','timestamptz','NN','']
+      ]},
+      { n: 'loan_requirement_documents', p: 'Which file versions fill a requirement.', c: [
+        ['requirement_id','uuid','PK · FK loan_requirements',''], ['document_id','uuid','PK · FK documents','existing S3 store'], ['document_version','integer','NN',''], ['linked_by','uuid','FK users',''], ['linked_at','timestamptz','NN','']
+      ]},
+      { n: 'loan_findings', p: 'Raised in a review; cleared with a note.', c: [
+        ['id','uuid','PK',''], ['loan_id','uuid','NN · FK loans',''], ['review_key','text','NN','internal · investor'], ['title','text','NN',''], ['detail','text','',''], ['severity','text','NN','low · medium · high'],
+        ['requirement_id','uuid','FK loan_requirements',''], ['raised_by','uuid','FK users',''], ['raised_at','timestamptz','NN',''], ['cleared_by','uuid','FK users',''], ['cleared_at','timestamptz','',''], ['clear_note','text','','']
+      ], note: 'CHECK: cleared_at set requires a clear_note of at least 3 characters.' },
+      { n: 'loan_automation_runs', p: 'What each automation did. Idempotency and debugging.', c: [
+        ['id','uuid','PK',''], ['loan_id','uuid','NN',''], ['event_id','uuid','NN','the triggering event'], ['automation_key','text','NN',''], ['trigger','jsonb','NN',''], ['depth','integer','NN','cascade depth (max 10)'],
+        ['status','text','NN','applied · skipped · failed · loop_stopped'], ['actions','jsonb','','results per action'], ['error','text','',''], ['at','timestamptz','NN','']
+      ], note: 'UNIQUE (event_id, automation_key) makes a replay a no-op.' },
+      { n: 'loan_prompts', p: 'Persisted "please send this" for a person or role.', c: [
+        ['id','uuid','PK',''], ['loan_id','uuid','NN',''], ['template_key','text','NN',''], ['for_role_key','text','',''], ['for_user_id','uuid','FK users',''],
+        ['status','text','NN','open · sent · dismissed'], ['automation_key','text','',''], ['created_at','timestamptz','NN',''], ['resolved_by','uuid','',''], ['resolved_at','timestamptz','',''], ['message_id','uuid','FK loan_messages','']
+      ]},
+      { n: 'loan_messages', p: 'Communications on the loan.', c: [
+        ['id','uuid','PK',''], ['loan_id','uuid','NN',''], ['template_key','text','',''], ['channel','text','NN','email · portal'], ['direction','text','NN','outbound · inbound'],
+        ['to','text','NN',''], ['cc','text','',''], ['subject','text','',''], ['body_s3_key','text','',''], ['status','text','NN','queued · sent · delivered · bounced · failed'],
+        ['provider_message_id','text','','SES id'], ['sent_by','uuid','FK users',''], ['sent_at','timestamptz','',''], ['request_id','text','','']
+      ]},
+      { n: 'loan_timers', p: 'Due dates, SLAs, milestones and delayed actions.', c: [
+        ['id','uuid','PK',''], ['loan_id','uuid','NN',''], ['kind','text','NN','step_due · stage_sla · milestone · delayed_action'], ['ref_key','text','NN',''],
+        ['fire_at','timestamptz','NN',''], ['payload','jsonb','',''], ['fired_at','timestamptz','',''], ['cancelled_at','timestamptz','','']
+      ], note: 'Partial index (fire_at) WHERE fired_at IS NULL AND cancelled_at IS NULL, polled by the workflow.timers_due job.' }
+    ]}
+  ];
+
+  var root = document.getElementById('schema');
+  var count = document.getElementById('schema-count');
+  var filter = document.getElementById('schema-filter');
+  var toggle = document.getElementById('schema-toggle');
+  if (!root) return;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function consCell(text) {
+    var td = el('td');
+    String(text).split(' · ').forEach(function (part, i) {
+      if (i) td.appendChild(document.createTextNode(' · '));
+      var cls = /^PK/.test(part) ? 'k-pk' : /^FK|^UK/.test(part) ? 'k-fk' : 'k-nn';
+      td.appendChild(el('span', cls, part));
+    });
+    return td;
+  }
+
+  var cards = [];
+  var total = 0;
+  AREAS.forEach(function (area) {
+    var head = el('div', 'area-head');
+    head.appendChild(el('h3', null, area.title));
+    head.appendChild(el('span', 'badge', area.tables.length + ' tables'));
+    head.appendChild(el('p', null, area.blurb));
+    var grid = el('div', 'tables');
+    area.tables.forEach(function (t) {
+      total++;
+      var d = el('details', 'tcard');
+      d.open = true;
+      var s = el('summary');
+      var name = el('div', 'tname', t.n);
+      if (t.s) { var b = el('span', 'badge b-brand', STD); name.appendChild(b); }
+      s.appendChild(name);
+      s.appendChild(el('div', 'tpurpose', t.p));
+      d.appendChild(s);
+      var wrap = el('div', 'tcols');
+      var table = el('table');
+      var tb = el('tbody');
+      t.c.forEach(function (c) {
+        var tr = el('tr');
+        tr.appendChild(el('td', null, c[0]));
+        tr.appendChild(el('td', null, c[1]));
+        tr.appendChild(consCell(c[2] || ''));
+        tr.appendChild(el('td', 'muted', c[3] || ''));
+        tb.appendChild(tr);
+      });
+      table.appendChild(tb);
+      wrap.appendChild(table);
+      d.appendChild(wrap);
+      if (t.note) d.appendChild(el('div', 'tnote', t.note));
+      grid.appendChild(d);
+      var hay = (t.n + ' ' + t.p + ' ' + (t.note || '') + ' ' + t.c.map(function (c) { return c.join(' '); }).join(' ')).toLowerCase();
+      cards.push({ el: d, hay: hay, area: head, grid: grid });
+    });
+    root.appendChild(head);
+    root.appendChild(grid);
+  });
+
+  function update() {
+    var q = (filter.value || '').trim().toLowerCase();
+    var shown = 0;
+    var areaVisible = new Map();
+    cards.forEach(function (c) {
+      var hit = !q || c.hay.indexOf(q) !== -1;
+      c.el.hidden = !hit;
+      if (hit) shown++;
+      areaVisible.set(c.area, (areaVisible.get(c.area) || false) || hit);
+    });
+    areaVisible.forEach(function (vis, head) {
+      head.hidden = !vis;
+      head.nextSibling.hidden = !vis;
+    });
+    count.textContent = q ? shown + ' of ' + total + ' tables' : total + ' tables';
+  }
+  filter.addEventListener('input', update);
+  var allOpen = true;
+  toggle.addEventListener('click', function () {
+    allOpen = !allOpen;
+    cards.forEach(function (c) { c.el.open = allOpen; });
+    toggle.textContent = allOpen ? 'Collapse all' : 'Expand all';
+  });
+  update();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.log
+*.tsbuildinfo
+.DS_Store
+
+# Generated from ../14-dynamic-workflow.html by `bun run extract`.
+# Committed deliberately: the app must build without the design document
+# present, and a diff on these files is a diff on the design.
+# (Remove the lines below to stop committing them.)
